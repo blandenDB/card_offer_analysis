@@ -7,7 +7,7 @@ I am building my own FE Bar submission: a working prototype that solves **Gold C
 - Executive sponsor: Chief Data Officer
 - Domain owner: EVP - Data Analytics
 - Success metric: **Card Acceptance rate above the 5% acceptance threshold** over the course of a Campaign period.
-- Campaigns are quarterly, starting in 2021. The latest campaign ends **2026-09-30**.
+- Campaigns are quarterly, starting in **2022** (Q1 2022). The latest campaign ends **2026-09-30** (Q3 2026), so 19 campaigns in total.
 
 ## 2. Non-negotiable FE Bar rules
 
