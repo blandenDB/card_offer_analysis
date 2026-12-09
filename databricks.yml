@@ -24,9 +24,17 @@ variables:
   lakebase_project:
     description: Lakebase project for operational serving
     default: card-offer-lakebase
+  sp_card_analyst:
+    description: Application ID of the non-admin service principal used for the access test (an identifier, not a secret)
+    default: cb8ba39c-de19-47ef-bdf2-64b142780102
   seed:
     description: Fixed seed for the synthetic data generator
     default: "20261209"
+
+# The access-test service principal may read the bundle files (its job runs as it).
+permissions:
+  - level: CAN_VIEW
+    service_principal_name: ${var.sp_card_analyst}
 
 # The workspace host comes from the CLI profile (--profile febar); it is never committed.
 targets:

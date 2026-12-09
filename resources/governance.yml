@@ -1,0 +1,65 @@
+resources:
+  jobs:
+    card_offer_governance:
+      name: card_offer_governance
+      description: Entitlements and policy functions, pipeline refresh (consumption tables attach the policies), then tags, then grants generated from the entitlements table.
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: policies
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/governance/01_policies.sql
+        - task_key: pipeline_refresh
+          depends_on:
+            - task_key: policies
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.card_offer_pipeline.id}
+        - task_key: tags
+          depends_on:
+            - task_key: pipeline_refresh
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/governance/02_tags.sql
+        - task_key: grants
+          depends_on:
+            - task_key: tags
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/governance/03_apply_grants.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+
+    card_offer_access_test:
+      name: card_offer_access_test
+      description: Runs AS the non-admin service principal sp_card_analyst. Reads governed and protected tables and prints counts and statuses only (never row content).
+      max_concurrent_runs: 1
+      run_as:
+        service_principal_name: ${var.sp_card_analyst}
+      parameters:
+        - name: label
+          default: "check"
+      tasks:
+        - task_key: access_test
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/governance/access_test.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --label
+              - "{{job.parameters.label}}"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"

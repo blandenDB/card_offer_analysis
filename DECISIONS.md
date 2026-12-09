@@ -78,3 +78,8 @@ All chosen as option A. Format: decision; alternative rejected; why.
 - **Decision:** as recommended. Fail: R1 business key present in every bronze row, R2 no empty file named in a manifest. Drop to quarantine with a reason: R8 account CIF matches no party, R9 balance for an untrusted account, R11 digital row for an unknown customer, R13 unknown offer code, R14 offer for an unknown customer, R16 response for an offer that does not exist, R17 response before the offer drop. Warn: R3 income, R4 credit score, R5 city, R6 ZIP, R10 ledger balance, R12 late digital period, R15 drop date outside the quarter, R19 response status, R20 vendor rate arithmetic, R21 missing CPI month, R22 manifest reconciliation. Dedupe: R7 duplicate parties, R18 re-sent response file.
 - **Options considered:** drop, warn or fail for each rule.
 - **Why:** [YOUR WORDS]
+
+## D26 (2026-12-09): Governance personas and rules [REWRITE IN YOUR WORDS]
+- **Decision:** four personas stored as rows in `entitlements`: P1 Executive (CDO, EVP; all regions; no contact or sensitive fields), P2 Regional analyst (one banking region; no contact or sensitive fields), P3 Fair-lending analyst (all regions; all fields), P4 Campaign operations (target list only; contact fields, no sensitive fields; opted-out customers removed). Regional analysts may read bank-wide aggregate gold tables. Executives do not see contact fields. Policies sit on two consumption tables (`customer_profile`, `offer_detail`) that nothing downstream reads.
+- **Options considered:** 3 or 4 personas; aggregates limited to region or bank-wide; contact fields for executives or not.
+- **Why:** [YOUR WORDS]

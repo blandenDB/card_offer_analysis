@@ -44,7 +44,7 @@ def run_sql(sql, profile, timeout_s=600):
         res = _cli(["api", "get", f"/api/2.0/sql/statements/{res['statement_id']}"], profile)
     if res["status"]["state"] != "SUCCEEDED":
         raise RuntimeError(f"{res['status']}\n{sql[:300]}")
-    cols = [c["name"] for c in res["manifest"]["schema"]["columns"]]
+    cols = [c["name"] for c in res.get("manifest", {}).get("schema", {}).get("columns", [])]
     rows = res.get("result", {}).get("data_array", []) or []
     return cols, rows
 
