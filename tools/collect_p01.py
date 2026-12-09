@@ -146,10 +146,13 @@ Valid offers {b['offers_total_valid']:,}; valid accepts {b['accepts_total_valid'
 |---|---|---|
 | F1 | Overall acceptance near the 3% breakeven | {pct(b['overall_rate'])} overall; campaigns range {pct(b['campaign_rate_min'])} to {pct(b['campaign_rate_max'])} |
 | F2 | Q1 and Q2 campaigns accept more | {', '.join(f"{k} {pct(v)}" for k, v in b['F2_rate_by_quarter_of_year'].items())} |
-| F3 | Strain cohort Gas and Groceries rate rises every year | {', '.join(f"{k} {pct(v)}" for k, v in b['F3_cohort_gg_rate_by_year'].items())}; 2026Q2 {pct(b['F3_cohort_gg_rate_2026Q2'])} |
+| F3 | Strain cohort Gas and Groceries rate rises every year (Q2 to Q2: 7.5% in 2022 to 21.5% in 2026) | Q2 campaigns: {', '.join(f"{k} {pct(v)}" for k, v in b['F3_cohort_gg_rate_q2_by_year'].items())}; yearly average: {', '.join(f"{k} {pct(v)}" for k, v in b['F3_cohort_gg_rate_by_year'].items())} |
 | F4 | The vendor under-targets that cohort | {pct(b['F4_cohort_share_of_offers'])} of offers; only {pct(b['F4_cohort_share_gg_within_cohort'])} of those are Gas and Groceries |
 | F5 | Travel and Dining niche, flat | {', '.join(f"{k} {pct(v)}" for k, v in b['F5_niche_td_rate_by_year'].items())} |
+| F7 | One-off spikes above 5% (no mechanism) | {len(b['F7_spikes'])} spikes, see table below |
 | F6 | No age effect planted | {b['F6_age_in_acceptance_rule']} |
+
+F7 spikes (campaign, cell, offers, rate): {'; '.join(f"{x['campaign']} {x['geo_type']}/{x['income_band']}/{x['credit_tier']}/{x['offer']} {x['offers']} {pct(x['rate'])}" for x in b['F7_spikes'])}.
 
 Cohort definitions: F3 = {ak['cohort_definitions']['F3_cohort']}. F5 = {ak['cohort_definitions']['F5_niche']}. Geography comes from the ECIF ZIP via `ref/branch_zip_region.csv`; income band and credit tier from the offer file (at selection).
 """

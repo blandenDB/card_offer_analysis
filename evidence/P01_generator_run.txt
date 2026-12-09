@@ -1,15 +1,15 @@
 # P01 Generator run
-Collected 2026-12-09 18:54 UTC. Job `card_offer_seed`, run 778333191445392: SUCCESS (TERMINATED)
+Collected 2026-12-09 20:21 UTC. Job `card_offer_seed`, run 363601523525926: SUCCESS (TERMINATED)
 
 
-## Task generate: SUCCESS, 157s
-files written: 281; rows by system: {"ecif": 418973, "core_deposit": 9547676, "campaign_offer": 380000, "campaign_response": 13970}
+## Task generate: SUCCESS, 176s
+files written: 281; rows by system: {"ecif": 418973, "core_deposit": 9547676, "campaign_offer": 380000, "campaign_response": 15570}
 ecif: {"rows_total": 418973, "persons": 300000, "missing_income_rows": 16816, "missing_credit_rows": 6330}
 core_deposit: {"accounts": 475992, "balance_rows_total": 9058153}
 digital: {"rows_total": 4170581}
 
-## Task verify_answer_key: SUCCESS, 98s
-all_match: True; checks passed 22 of 22
+## Task verify_answer_key: SUCCESS, 103s
+all_match: True; checks passed 26 of 26
   OK  a_duplicate_parties: expected 8973 | from files 8973
   OK  ecif_rows_total: expected 418973 | from files 418973
   OK  ecif_missing_income_rows: expected 16816 | from files 16816
@@ -20,15 +20,19 @@ all_match: True; checks passed 22 of 22
   OK  a_accounts_under_duplicate_party: expected 2847 | from files 2847
   OK  g_manifest_mismatches: expected [{"period": "2025Q2", "short": 1200}] | from files [{"period": "2025Q2", "short": 1200}]
   OK  late_digital_rows: expected 9000 | from files 9000
-  OK  c_resent_rows: expected 824 | from files 824
+  OK  c_resent_rows: expected 937 | from files 937
   OK  d_offers_unknown_code_GLD_XX: expected 50 | from files 50
   OK  d_offers_old_codes: expected 159981 | from files 159981
   OK  d_offers_new_codes: expected 219969 | from files 219969
   OK  e_responses_unknown_offer: expected 150 | from files 150
   OK  e_responses_before_drop: expected 100 | from files 100
   OK  offers_total_valid: expected 379950 | from files 379950
-  OK  accepts_total_valid: expected 10639 | from files 10639
-  OK  overall_rate: expected 0.028 | from files 0.028
-  OK  F3_cohort_gg_rate_by_year: expected {"2022": 0.0679, "2023": 0.1027, "2024": 0.1337, "2025": 0.1587, "2026": 0.1837} | from files {"2022": 0.0679, "2023": 0.1027, "2024": 0.1337, "2025": 0.1587, "2026": 0.1837}
-  OK  F3_cohort_gg_rate_2026Q2: expected 0.2068 | from files 0.2068
+  OK  accepts_total_valid: expected 10732 | from files 10732
+  OK  overall_rate: expected 0.0282 | from files 0.0282
+  OK  F3_cohort_gg_rate_by_year: expected {"2022": 0.065, "2023": 0.1033, "2024": 0.1342, "2025": 0.1567, "2026": 0.1844} | from files {"2022": 0.065, "2023": 0.1033, "2024": 0.1342, "2025": 0.1567, "2026": 0.1844}
+  OK  F3_cohort_gg_rate_2026Q2: expected 0.215 | from files 0.215
+  OK  F3_cohort_gg_rate_2022Q2: expected 0.075 | from files 0.075
+  OK  F3_cohort_gg_rate_q2_by_year: expected {"2022": 0.075, "2023": 0.1233, "2024": 0.16, "2025": 0.185, "2026": 0.215} | from files {"2022": 0.075, "2023": 0.1233, "2024": 0.16, "2025": 0.185, "2026": 0.215}
   OK  F4_cohort_share_of_offers: expected 0.07 | from files 0.07
+  OK  F7_spike_rates: expected [0.0633, 0.0798, 0.0606, 0.0722, 0.0673, 0.0637, 0.0667, 0.0615, 0.0836, 0.0693, 0.0599, 0.0747] | from files [0.0633, 0.0798, 0.0606, 0.0722, 0.0673, 0.0637, 0.0667, 0.0615, 0.0836, 0.0693, 0.0599, 0.0747]
+  OK  F7_spikes_above_5pct: expected 12 | from files 12

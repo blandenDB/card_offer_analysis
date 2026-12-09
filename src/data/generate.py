@@ -48,6 +48,7 @@ N_NEW = int(45_000 * args.scale)
 N = N_INITIAL + N_NEW
 OFFERS_PER_CAMPAIGN = int(20_000 * args.scale)
 N_COHORT_OFFERS = int(1_400 * args.scale)        # F4: vendor under-targets the strain cohort (7%)
+N_COHORT_GG = int(600 * args.scale)               # F4: only 600 of those get Gas and Groceries
 N_NICHE_OFFERS = int(1_500 * args.scale)
 N_ORPHAN_ACCTS = int(2_400 * args.scale)          # b
 N_UNKNOWN_CODE = int(50 * args.scale)              # d
@@ -61,8 +62,20 @@ CITY_VARIANT_RATE = 0.02                           # f
 
 WAGE_GROWTH = 0.035
 SEASON = {1: 1.15, 2: 1.25, 3: 0.90, 4: 0.85}      # F2
-COHORT_TARGET_2022 = 0.075                         # F3
+COHORT_TARGET_2022Q2 = 0.075                       # F3 (Q2 to Q2, like-for-like)
 COHORT_TARGET_2026Q2 = 0.215                       # F3
+ANCHORS = {"2022Q2", "2026Q2"}                     # exact on these campaigns; others get small noise
+PATH_NOISE_SD = 0.04
+# Episodic spikes (no mechanism): one campaign, one cell outside the story cohort and the
+# niche. Cell = the largest (income band, credit tier) for that geography and offer that
+# campaign; it must hold at least SPIKE_MIN_OFFERS offers. Accept count set to hit the rate.
+SPIKE_MIN_OFFERS = int(250 * args.scale)
+SPIKES = [  # campaign, geography, offer, rate
+    ("2022Q1", "Suburban", "GG", 0.064), ("2022Q2", "Suburban", "GG", 0.079), ("2022Q3", "Suburban", "GG", 0.061),
+    ("2023Q1", "Suburban", "TD", 0.072), ("2023Q2", "Small City", "GG", 0.068), ("2023Q4", "Suburban", "GG", 0.063),
+    ("2024Q2", "Urban", "TD", 0.066), ("2024Q3", "Small City", "TD", 0.062), ("2025Q1", "Suburban", "GG", 0.084),
+    ("2025Q2", "Suburban", "TD", 0.069), ("2025Q4", "Urban", "GG", 0.060), ("2026Q1", "Suburban", "GG", 0.074),
+]
 
 # --------------------------------------------------------------------------------------
 # Calendar
@@ -145,13 +158,10 @@ CN = np.array(cum_list) / cum_list[-1]  # cumulative grocery pressure, 0..1
 
 # Solve cohort base path b_q = alpha + beta * CN_q so that the 2022 mean of b_q*season
 # is 7.5% and b_2026Q2 * season(Q2) is 21.5%.
-i22 = [i for i, (y, q) in enumerate(QUARTERS) if y == 2022]
+i22q2 = QLABEL.index("2022Q2")
 i26q2 = QLABEL.index("2026Q2")
-A = np.array([
-    [np.mean([SEASON[QUARTERS[i][1]] for i in i22]), np.mean([SEASON[QUARTERS[i][1]] * CN[i] for i in i22])],
-    [SEASON[2], SEASON[2] * CN[i26q2]],
-])
-ALPHA, BETA = np.linalg.solve(A, [COHORT_TARGET_2022, COHORT_TARGET_2026Q2])
+A = np.array([[SEASON[2], SEASON[2] * CN[i22q2]], [SEASON[2], SEASON[2] * CN[i26q2]]])
+ALPHA, BETA = np.linalg.solve(A, [COHORT_TARGET_2022Q2, COHORT_TARGET_2026Q2])
 
 # --------------------------------------------------------------------------------------
 # Reference data: real NC ZIP codes (public geography), invented branches
@@ -605,6 +615,8 @@ ak["digital"] = {"rows_total": dig_rows_total}
 # Campaigns: vendor-style selection, offers and responses
 # --------------------------------------------------------------------------------------
 accepted_before = np.zeros(N, bool)
+spikes_out = []
+spike_cells_used = {}
 offers_all, resp_all = [], []
 card_seq = 0
 for ci, qi in enumerate(CAMPAIGN_IDX):
@@ -614,8 +626,8 @@ for ci, qi in enumerate(CAMPAIGN_IDX):
     elig = (since_q < qi) & (credit_q[:, qi - 1] >= 660) & ~opt_out & ~accepted_before
     band = band_of(income_q[:, qi - 1])
     tier = tier_of(credit_q[:, qi - 1])
-    cohort = np.isin(p_geo, ["Suburban", "Exurban"]) & np.isin(band, ["50K_100K", "100K_200K"]) & np.isin(tier, ["PR", "SP"])
-    niche = (p_geo == "Urban") & (band == "200K_PLUS") & (tier == "SP")
+    cohort = np.isin(p_geo, ["Suburban", "Exurban"]) & np.isin(band, ["50K_100K", "100K_200K"]) & np.isin(tier, ["PR", "SP"]) & ~unmapped
+    niche = (p_geo == "Urban") & (band == "200K_PLUS") & (tier == "SP") & ~unmapped
     pool_c = np.where(elig & cohort)[0]
     pool_n = np.where(elig & niche)[0]
     pool_r = np.where(elig & ~cohort & ~niche)[0]
@@ -627,6 +639,9 @@ for ci, qi in enumerate(CAMPAIGN_IDX):
     grp = np.r_[np.full(len(sel_c), "C"), np.full(len(sel_n), "N"), np.full(len(sel_r), "R")]
     td_p = np.where(grp == "C", 0.5, np.where(grp == "N", 0.85, np.where(np.isin(band[sel], ["100K_200K", "200K_PLUS"]), 0.6, 0.4)))
     variant = np.where(rq.random(len(sel)) < td_p, "TD", "GG")
+    c_pos = np.where(grp == "C")[0]
+    variant[c_pos] = "TD"
+    variant[c_pos[rq.permutation(len(c_pos))[:N_COHORT_GG]]] = "GG"  # exactly N_COHORT_GG per campaign
     codes = OFFER_CODES_NEW if QLABEL[qi] >= CODE_RENAME_FROM else OFFER_CODES_OLD
     season = SEASON[q]
     tierf = np.vectorize({"SP": 1.1, "PR": 1.0, "NP": 0.7, "SUB": 0.5}.get)(tier[sel])
@@ -637,6 +652,39 @@ for ci, qi in enumerate(CAMPAIGN_IDX):
     p = np.clip(p, 0, 0.9)
     u = rq.random(len(sel))
     acc = u < p
+    # F3: the cohort's Gas and Groceries accept COUNT follows the planted path exactly on the
+    # anchor campaigns (small noise elsewhere); WHO accepts is a weighted draw on strain
+    # sensitivity, so deposit-visible strain still predicts acceptance.
+    cg = np.where((grp == "C") & (variant == "GG"))[0]
+    eps = 0.0 if QLABEL[qi] in ANCHORS else rq.normal(0, PATH_NOISE_SD)
+    target = (ALPHA + BETA * CN[qi]) * season * (1 + eps)
+    k = int(round(target * len(cg)))
+    keys = -np.log(np.maximum(u[cg], 1e-12)) / z[sel[cg]]
+    acc[cg] = False
+    acc[cg[np.argsort(keys, kind="stable")[:k]]] = True
+    spike_flag = np.zeros(len(sel), bool)
+    for (lbl, g, v, rate) in SPIKES:
+        if lbl != QLABEL[qi]:
+            continue
+        m = (grp == "R") & (p_geo[sel] == g) & (variant == v) & ~unmapped[sel]
+        cells = pd.Series(np.arange(len(sel))[m]).groupby([band[sel][m], tier[sel][m]]).apply(list)
+        # a cell may spike at most twice, at least 2 years apart (keeps spikes one-off)
+        yr = int(lbl[:4])
+        cands = [kv for kv in cells.items() if len(kv[1]) >= SPIKE_MIN_OFFERS
+                 and all(yr - u_yr >= 2 for u_yr in spike_cells_used.get((g, v) + kv[0], []))
+                 and len(spike_cells_used.get((g, v) + kv[0], [])) < 2]
+        assert cands, (lbl, g, v)
+        (cb, ct), members = max(cands, key=lambda kv: (len(kv[1]), kv[0]))
+        spike_cells_used.setdefault((g, v, cb, ct), []).append(yr)
+        assert len(members) >= SPIKE_MIN_OFFERS, (lbl, g, v, len(members))
+        members = np.array(members)
+        k_s = int(round(rate * len(members)))
+        acc[members] = False
+        acc[members[np.argsort(u[members], kind="stable")[:k_s]]] = True
+        spike_flag[members] = True
+        spikes_out.append({"campaign": lbl, "geo_type": g, "income_band": cb, "credit_tier": ct,
+                           "offer": "GAS_GROCERIES" if v == "GG" else "TRAVEL_DINING",
+                           "offers": int(len(members)), "accepts": k_s, "rate": round(k_s / len(members), 4)})
     anap = ~acc & (u < p * (1 + np.where(tier[sel] == "NP", 0.6, 0.15)))
     chan = np.where(digital_user[sel], rq.choice(["MAIL", "EMAIL", "MOBILE"], len(sel), p=[0.45, 0.35, 0.20]), "MAIL")
     chan = np.where((chan == "MOBILE") & ~mobile_user[sel], "EMAIL", chan)
@@ -645,7 +693,7 @@ for ci, qi in enumerate(CAMPAIGN_IDX):
     offers_all.append(pd.DataFrame({
         "offer_id": oid, "campaign_cd": camp, "cust_ref": party_id[sel], "offer_cd": [codes[v] for v in variant],
         "channel_cd": chan, "drop_dt": i2s(drop_i), "credit_tier_at_select": tier[sel], "income_band_at_select": band[sel],
-        "_qi": qi, "_person": sel, "_variant": variant, "_grp": grp, "_drop_i": drop_i,
+        "_qi": qi, "_person": sel, "_variant": variant, "_grp": grp, "_drop_i": drop_i, "_spike": spike_flag,
     }))
     rmask = acc | anap
     rdays = np.clip((rq.gamma(2.0, 12.0, len(sel)) + 3).astype(int), 3, 88)
@@ -665,12 +713,17 @@ offers = pd.concat(offers_all, ignore_index=True)
 resp = pd.concat(resp_all, ignore_index=True)
 
 # d: unknown offer code on exactly N_UNKNOWN_CODE offers
-unk = lowest_n(offers["offer_id"].values, "unknown_code", N_UNKNOWN_CODE)
+# planted d and e never touch the cohort's Gas and Groceries offers, so F3 stays exact
+protect = set(offers.loc[((offers["_grp"] == "C") & (offers["_variant"] == "GG")) | offers["_spike"], "offer_id"])
+cand = offers.index[~offers["offer_id"].isin(protect)]
+unk = cand[lowest_n(offers.loc[cand, "offer_id"].values, "unknown_code", N_UNKNOWN_CODE)]
+unk = offers.index.get_indexer(unk)
 offers.loc[offers.index[unk], "offer_cd"] = "GLD_XX"
 unknown_code_ids = set(offers["offer_id"].values[unk])
 # e: responses dated before the drop date
 drop_lookup = offers.set_index("offer_id")["_drop_i"]
-early = lowest_n(resp["offer_id"].values, "early_resp", N_EARLY_RESP)
+rcand = np.where(~resp["offer_id"].isin(protect).values)[0]
+early = rcand[lowest_n(resp["offer_id"].values[rcand], "early_resp", N_EARLY_RESP)]
 resp.loc[resp.index[early], "resp_dt_i"] = drop_lookup.loc[resp["offer_id"].values[early]].values - (1 + early % 10)
 early_ids = set(resp["offer_id"].values[early])
 # e: responses for offers that do not exist
@@ -795,9 +848,12 @@ ak["business"] = {
     "campaign_rate_max": round(float(camp_rate["mean"].max()), 4),
     "F2_rate_by_quarter_of_year": {k: round(float(v), 4) for k, v in season_rate.items()},
     "F3_cohort_gg_rate_by_year": {k: round(float(v), 4) for k, v in coh_year.items()},
+    "F3_cohort_gg_rate_2022Q2": round(float(coh_q.get("2022Q2", float("nan"))), 4),
     "F3_cohort_gg_rate_2026Q2": round(float(coh_q.get("2026Q2", float("nan"))), 4),
+    "F3_cohort_gg_rate_q2_by_year": {k[:4]: round(float(v), 4) for k, v in coh_q.items() if k.endswith("Q2")},
     "F4_cohort_share_of_offers": round(float(valid_off["cohort"].mean()), 4),
     "F4_cohort_share_gg_within_cohort": round(float((valid_off[valid_off["cohort"]]["_variant"] == "GG").mean()), 4),
+    "F7_spikes": spikes_out,
     "F5_niche_td_rate_by_year": {k: round(float(v), 4) for k, v in td_niche.items()},
     "F6_age_in_acceptance_rule": "none (age never enters the planted rule)",
     "calibration": {"alpha": round(float(ALPHA), 5), "beta": round(float(BETA), 5), "season": SEASON,

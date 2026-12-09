@@ -1,5 +1,5 @@
 # P01 Data inventory
-Collected 2026-12-09 18:54 UTC with `databricks fs ls` (read-only).
+Collected 2026-12-09 20:21 UTC with `databricks fs ls` (read-only).
 
 Volume / system / period: files, bytes (data files + _manifest.json)
 
@@ -11,12 +11,12 @@ Volume / system / period: files, bytes (data files + _manifest.json)
   2025Q1 2f 1.58MB | 2025Q2 2f 1.58MB | 2025Q3 2f 1.58MB | 2025Q4 2f 1.58MB
   2026Q1 2f 1.58MB
 
-## landing/campaign_response: 35 files, 0.8 MB
-  2022Q1 2f 0.04MB | 2022Q2 2f 0.05MB | 2022Q3 2f 0.03MB | 2022Q4 2f 0.03MB
+## landing/campaign_response: 35 files, 0.9 MB
+  2022Q1 2f 0.05MB | 2022Q2 2f 0.05MB | 2022Q3 2f 0.03MB | 2022Q4 2f 0.04MB
   2023Q1 2f 0.05MB | 2023Q2 2f 0.05MB | 2023Q3 2f 0.04MB | 2023Q4 2f 0.04MB
-  2024Q1 2f 0.05MB | 2024Q2 3f 0.10MB | 2024Q3 2f 0.04MB | 2024Q4 2f 0.04MB
-  2025Q1 2f 0.05MB | 2025Q2 2f 0.05MB | 2025Q3 2f 0.04MB | 2025Q4 2f 0.04MB
-  2026Q1 2f 0.05MB
+  2024Q1 2f 0.05MB | 2024Q2 3f 0.12MB | 2024Q3 2f 0.04MB | 2024Q4 2f 0.04MB
+  2025Q1 2f 0.06MB | 2025Q2 2f 0.06MB | 2025Q3 2f 0.04MB | 2025Q4 2f 0.04MB
+  2026Q1 2f 0.06MB
 
 ## landing/core_deposit: 63 files, 485.3 MB
   2021Q1 3f 36.58MB | 2021Q2 3f 19.97MB | 2021Q3 3f 20.32MB | 2021Q4 3f 20.64MB
@@ -56,7 +56,7 @@ Volume / system / period: files, bytes (data files + _manifest.json)
   2026Q1 2f 0.00MB
 
 ## holdback/_meta: 1 files, 0.0 MB
-  answer_key.json 1f 0.00MB
+  answer_key.json 1f 0.01MB
 
 ## holdback/campaign_offer: 4 files, 3.2 MB
   2026Q2 2f 1.58MB | 2026Q3 2f 1.58MB
@@ -76,4 +76,4 @@ Volume / system / period: files, bytes (data files + _manifest.json)
 ## holdback/vendor_report: 4 files, 0.0 MB
   2026Q2 2f 0.00MB | 2026Q3 2f 0.00MB
 
-TOTAL: 281 files, 1156.1 MB
+TOTAL: 281 files, 1156.2 MB

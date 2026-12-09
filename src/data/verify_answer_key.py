@@ -124,7 +124,18 @@ cg = v[v["cohort"] & (v["offer_variant"] == "GAS_GROCERIES")]
 check("F3_cohort_gg_rate_by_year", b["F3_cohort_gg_rate_by_year"],
       {k: round(float(x), 4) for k, x in cg.groupby("year")["acc"].mean().items()})
 check("F3_cohort_gg_rate_2026Q2", b["F3_cohort_gg_rate_2026Q2"], round(float(cg[cg["camp"] == "2026Q2"]["acc"].mean()), 4))
+check("F3_cohort_gg_rate_2022Q2", b["F3_cohort_gg_rate_2022Q2"], round(float(cg[cg["camp"] == "2022Q2"]["acc"].mean()), 4))
+check("F3_cohort_gg_rate_q2_by_year", b["F3_cohort_gg_rate_q2_by_year"], {k[:4]: round(float(x), 4) for k, x in cg.groupby("camp")["acc"].mean().items() if k.endswith("Q2")})
 check("F4_cohort_share_of_offers", b["F4_cohort_share_of_offers"], round(float(v["cohort"].mean()), 4))
+
+sp_actual = []
+for sp in b["F7_spikes"]:
+    vv = "GAS_GROCERIES" if sp["offer"] == "GAS_GROCERIES" else "TRAVEL_DINING"
+    cell = v[(v["camp"] == sp["campaign"]) & (v["geo"] == sp["geo_type"]) & (v["income_band_at_select"] == sp["income_band"])
+             & (v["credit_tier_at_select"] == sp["credit_tier"]) & (v["offer_variant"] == vv)]
+    sp_actual.append(round(float(cell["acc"].mean()), 4))
+check("F7_spike_rates", [sp["rate"] for sp in b["F7_spikes"]], sp_actual)
+check("F7_spikes_above_5pct", len(b["F7_spikes"]), sum(r >= 0.05 for r in sp_actual))
 
 ok = all(c["match"] for c in checks.values())
 print(json.dumps({"all_match": ok, "checks_passed": sum(c["match"] for c in checks.values()), "checks": len(checks),
