@@ -1,0 +1,51 @@
+# Evaluation Protocol
+
+**Written 2026-12-09, before any data was generated or any result produced.** Any later change is added as a dated note at the end; the original text and all earlier results stay.
+
+The bank data is synthetic and its patterns are planted (see DATA_DESIGN.md). A result here shows the method finds structure of this kind, not that the pattern exists at a real bank.
+
+## 1. Data split (by time)
+- **Train:** campaigns Q1 2022 to Q4 2025 (16 campaigns).
+- **Test (held out):** campaigns Q1 2026 to Q3 2026 (3 campaigns). Never used for training, tuning or feature choice.
+- **Tuning:** regularisation chosen by time-based validation inside train (fit on campaigns up to Q4 2024, validate on 2025).
+- Outcomes exist only for customers who received an offer, so every measure ranks within offered customers.
+
+## 2. Timing rule (point in time)
+For an offer in campaign quarter Q, features may use only:
+- the deposit snapshot at the end of quarter Q-1, and digital activity up to the end of Q-1;
+- grocery price data for months at least 2 months before the campaign start (BLS publication lag);
+- responses from campaigns that closed before Q started.
+
+A test in the feature build fails the run if any feature date is on or after the campaign start. **Age and date of birth are never features** (reporting only).
+
+## 3. Baselines
+- **B1 (main baseline):** score = the cohort's acceptance rate for the same offer over the previous 4 campaigns. Cohort = geography type × income band × credit tier. If a cohort has fewer than 50 offers, use the overall rate. This is what an analyst could do with a good dashboard.
+- **B0 (floor):** random ranking (expected about 3%, the breakeven rate).
+
+## 4. Claims, measures and what means no claim
+| ID | Claim | Measure (on test campaigns) | Claim only if | Otherwise |
+|---|---|---|---|---|
+| C1 (main) | The model ranks offers better than the dashboard baseline | Acceptance rate in the top 25% by model score minus the same for B1; bootstrap 95% CI, 1,000 resamples of offers; per offer and pooled | CI lower bound > 0 **and** model top 25% rate ≥ 5% | "No improvement over the baseline" |
+| C2 | Deposit cash-flow strain predicts Gas and Groceries acceptance beyond segment | Test AUC of segment + strain model minus segment-only model | Gain ≥ 0.01 | "No strain effect shown" |
+| C3 | The suburban shift is consistent with grocery inflation | Spearman correlation over 19 campaigns: grocery price change (year on year, lagged 2 months) vs suburban middle-income Gas and Groceries acceptance | rho ≥ 0.5, worded "consistent with", never "caused by" | "Not consistent with grocery prices" |
+| C4 | Cohorts above the 5% threshold can be identified | Count of cohorts (geography type × income band × credit tier × offer) with ≥ 200 test offers and acceptance ≥ 5% | Descriptive; no threshold | n/a |
+
+Secondary measures reported for every model: AUC, acceptance in the top 10%, and calibration (predicted vs actual rate by decile).
+
+## 5. Fair-lending check (reported, not a claim)
+Share of each age group landing in the model's top 25%, divided by the highest group's share. Any ratio below 0.8 is flagged in the results and discussed; age is never used to fix it.
+
+## 6. GenAI quarterly write-up
+- Drafted for the 3 test campaigns from a facts table only (aggregates, no customer rows).
+- **Number check (deterministic):** every number in the draft must appear in its facts table (after rounding). Pass = 100% of numbers found.
+- **LLM judge:** faithfulness and completeness, 1 to 5, using a judge model from a different family than the writer. Pass = both ≥ 4 on all 3 drafts.
+
+## 7. Genie
+10 benchmark questions with expected answers, written before the space is built (src/genie/benchmarks). Pass = 8 of 10 correct.
+
+## 8. Rules
+- Fixed random seeds; one scored run on the test campaigns. If code changes after that run, the new result is added with a dated note and the first result stays.
+- All results are written to `ml_eval_results` and committed as text evidence.
+
+## Change notes
+(none yet)
