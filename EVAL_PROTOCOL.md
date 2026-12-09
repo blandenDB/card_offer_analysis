@@ -48,4 +48,10 @@ Share of each age group landing in the model's top 25%, divided by the highest g
 - All results are written to `ml_eval_results` and committed as text evidence.
 
 ## Change notes
-(none yet)
+- **2026-12-09 (before any model was trained or any result produced; the test campaigns 2026Q2 and 2026Q3 were still held back).** Agreed with the domain owner:
+  1. **Judges (section 6):** the 1 to 5 faithfulness and completeness judge and the number check stay exactly as written and remain the pass rule. Added: three MLflow `Guidelines` judges (grounded in the given facts; actionable next step; no invented people, amounts, dates or documents), judge model `databricks-gpt-5-5` (writer `databricks-claude-sonnet-5-5`). They are reported next to the section 6 result, not instead of it.
+  2. **New GenAI output:** explanations for the top 20 cohorts for the next campaign (2026Q4). Evaluated by the three `Guidelines` judges and the number check. Pass = every judge passes on at least 18 of 20.
+  3. **C3 cohort defined:** "suburban middle-income" = geography type Suburban or Exurban AND income band 50K_100K or 100K_200K, all credit tiers (the bank's hypothesis as stated in USE_CASE.md, not the planted cohort). The measure stays year-on-year grocery price change, lagged 2 months. No other price measure is added: the author of this protocol also designed the data, so a level-based measure chosen now would be fitted to the planted mechanism.
+  4. **C4:** unchanged. Before the run, only offer counts per cell are checked, never rates.
+  5. **C1 uncertainty:** the offer-level bootstrap stays the claim rule. A customer-clustered bootstrap (resample customers, keep all their test offers) is reported next to it as a sensitivity check, because one customer can receive offers in several test campaigns.
+  6. **Test data:** 2026Q2 and 2026Q3 are released from the holdback before the run (job `card_offer_release_holdback`), so the test set is the three campaigns written in section 1.
