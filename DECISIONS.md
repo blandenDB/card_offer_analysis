@@ -73,3 +73,8 @@ All chosen as option A. Format: decision; alternative rejected; why.
 - **D22 Evaluation protocol:** time split (train 2022-2025, test Q1-Q3 2026), dashboard-style baseline, top 25% acceptance as the main measure, point-in-time features, written no-claim rules. Not: top 10%. Why: [YOUR WORDS]
 - **D23 App:** Streamlit, 4 screens (campaign trends, cohort explorer, target profiles, quarterly write-up) plus a Genie chat panel. Not: FastAPI + React. Why: [YOUR WORDS]
 - **D24 Trigger:** file arrival on the landing volume; evidence runs started manually. Not: quarterly schedule or manual only. Why: matches "the quarterly file lands".
+
+## D25 (2026-12-09): Data quality rule actions [REWRITE IN YOUR WORDS]
+- **Decision:** as recommended. Fail: R1 business key present in every bronze row, R2 no empty file named in a manifest. Drop to quarantine with a reason: R8 account CIF matches no party, R9 balance for an untrusted account, R11 digital row for an unknown customer, R13 unknown offer code, R14 offer for an unknown customer, R16 response for an offer that does not exist, R17 response before the offer drop. Warn: R3 income, R4 credit score, R5 city, R6 ZIP, R10 ledger balance, R12 late digital period, R15 drop date outside the quarter, R19 response status, R20 vendor rate arithmetic, R21 missing CPI month, R22 manifest reconciliation. Dedupe: R7 duplicate parties, R18 re-sent response file.
+- **Options considered:** drop, warn or fail for each rule.
+- **Why:** [YOUR WORDS]

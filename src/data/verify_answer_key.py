@@ -75,7 +75,7 @@ check("a_accounts_under_duplicate_party", dq["a_accounts_under_duplicate_party"]
 
 mismatch = []
 for v in VOLS:
-    for m in sorted(glob.glob(f"{v}/*/*/_manifest.json")):
+    for m in sorted(glob.glob(f"{v}/*/*/MANIFEST_*.json")):
         man = json.load(open(m))
         d = os.path.dirname(m)
         for f in man["files"]:

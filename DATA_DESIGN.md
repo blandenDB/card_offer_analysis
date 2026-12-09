@@ -5,7 +5,7 @@
 > Disclosure: the acceptance patterns below were planted on purpose so the build has something real to find. A result from this data shows the method recovers this kind of structure; it does not show that the pattern exists at a real bank.
 
 ## 1. Sources and files
-Folder per system and quarter: `/Volumes/c360_bank/card_offer_analysis/landing/<system>/<YYYYQn>/`, each with a `_manifest.json` (record counts, control totals) written last. Bank history 2021Q1 to 2026Q3 (23 quarters); campaigns 2022Q1 to 2026Q3 (19). **2026Q2 and 2026Q3 are held back** in the `holdback` volume and released by job `card_offer_release_holdback` for the live new-data demo.
+Folder per system and quarter: `/Volumes/c360_bank/card_offer_analysis/landing/<system>/<YYYYQn>/`, each with a `MANIFEST_<system>_<period>.json` (record counts, control totals) written last. Bank history 2021Q1 to 2026Q3 (23 quarters); campaigns 2022Q1 to 2026Q3 (19). **2026Q2 and 2026Q3 are held back** in the `holdback` volume and released by job `card_offer_release_holdback` for the live new-data demo.
 
 | System | Files | Grain |
 |---|---|---|

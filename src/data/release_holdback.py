@@ -1,5 +1,5 @@
 """Release one held-back period into the landing volume, as if the quarterly files had
-just arrived. Data files are copied first and each system's _manifest.json last, so a
+just arrived. Data files are copied first and each system's MANIFEST_*.json last, so a
 file arrival trigger never sees a manifest before its data. Rerun-safe: an existing
 copy of the period in landing is replaced."""
 
@@ -27,7 +27,7 @@ for src in src_dirs:
         shutil.rmtree(dst)
     os.makedirs(dst)
     names = sorted(os.listdir(src))
-    for n in [n for n in names if n != "_manifest.json"] + [n for n in names if n == "_manifest.json"]:
+    for n in [n for n in names if not n.startswith("MANIFEST_")] + [n for n in names if n.startswith("MANIFEST_")]:
         shutil.copy(f"{src}/{n}", f"{dst}/{n}")
         copied.append(f"{system}/{args.period}/{n}")
 

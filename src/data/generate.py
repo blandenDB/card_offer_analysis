@@ -438,7 +438,7 @@ def write_csv(df, path, sep=","):
 
 def write_manifest(d, system, label, files, delivered):
     m = {"source_system": system, "period": label, "delivered_ts": f"{delivered}T06:00:00Z", "files": files}
-    with open(f"{d}/_manifest.json", "w") as fh:
+    with open(f"{d}/MANIFEST_{system}_{label}.json", "w") as fh:  # no leading "_": Spark skips such files
         json.dump(m, fh, indent=2)
     summary["files"] += 1
 

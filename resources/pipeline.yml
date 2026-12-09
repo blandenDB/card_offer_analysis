@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    card_offer_pipeline:
+      name: card_offer_pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.card_offer_analysis.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.schema}/landing
+      libraries:
+        - file:
+            path: ../src/pipeline/01_bronze.sql
+        - file:
+            path: ../src/pipeline/02_silver.sql
+        - file:
+            path: ../src/pipeline/03_reconciliation.sql
+        - file:
+            path: ../src/pipeline/04_gold.sql
