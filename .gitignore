@@ -1,0 +1,27 @@
+# Databricks bundle state
+.databricks/
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.databrickscfg
+credentials*
+secrets*
+
+# Local notes and scratch
+notes/
+local_notes*
+*.local.md
+scratch/
+
+# Local data exports
+data/source/
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
