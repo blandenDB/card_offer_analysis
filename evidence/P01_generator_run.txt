@@ -1,0 +1,34 @@
+# P01 Generator run
+Collected 2026-12-09 18:54 UTC. Job `card_offer_seed`, run 778333191445392: SUCCESS (TERMINATED)
+
+
+## Task generate: SUCCESS, 157s
+files written: 281; rows by system: {"ecif": 418973, "core_deposit": 9547676, "campaign_offer": 380000, "campaign_response": 13970}
+ecif: {"rows_total": 418973, "persons": 300000, "missing_income_rows": 16816, "missing_credit_rows": 6330}
+core_deposit: {"accounts": 475992, "balance_rows_total": 9058153}
+digital: {"rows_total": 4170581}
+
+## Task verify_answer_key: SUCCESS, 98s
+all_match: True; checks passed 22 of 22
+  OK  a_duplicate_parties: expected 8973 | from files 8973
+  OK  ecif_rows_total: expected 418973 | from files 418973
+  OK  ecif_missing_income_rows: expected 16816 | from files 16816
+  OK  ecif_missing_credit_rows: expected 6330 | from files 6330
+  OK  f_persons_unmapped_city: expected 40 | from files 40
+  OK  f_persons_city_variant: expected 5957 | from files 5957
+  OK  b_orphan_accounts: expected 2400 | from files 2400
+  OK  a_accounts_under_duplicate_party: expected 2847 | from files 2847
+  OK  g_manifest_mismatches: expected [{"period": "2025Q2", "short": 1200}] | from files [{"period": "2025Q2", "short": 1200}]
+  OK  late_digital_rows: expected 9000 | from files 9000
+  OK  c_resent_rows: expected 824 | from files 824
+  OK  d_offers_unknown_code_GLD_XX: expected 50 | from files 50
+  OK  d_offers_old_codes: expected 159981 | from files 159981
+  OK  d_offers_new_codes: expected 219969 | from files 219969
+  OK  e_responses_unknown_offer: expected 150 | from files 150
+  OK  e_responses_before_drop: expected 100 | from files 100
+  OK  offers_total_valid: expected 379950 | from files 379950
+  OK  accepts_total_valid: expected 10639 | from files 10639
+  OK  overall_rate: expected 0.028 | from files 0.028
+  OK  F3_cohort_gg_rate_by_year: expected {"2022": 0.0679, "2023": 0.1027, "2024": 0.1337, "2025": 0.1587, "2026": 0.1837} | from files {"2022": 0.0679, "2023": 0.1027, "2024": 0.1337, "2025": 0.1587, "2026": 0.1837}
+  OK  F3_cohort_gg_rate_2026Q2: expected 0.2068 | from files 0.2068
+  OK  F4_cohort_share_of_offers: expected 0.07 | from files 0.07

@@ -1,0 +1,21 @@
+resources:
+  schemas:
+    card_offer_analysis:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Gold Card Offer Analysis for Arkterus Bank (synthetic data plus public BLS prices)
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.card_offer_analysis.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Quarterly source files as exported by each system, plus ref/ and cpi_food/
+
+    holdback:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.card_offer_analysis.name}
+      name: holdback
+      volume_type: MANAGED
+      comment: Periods 2026Q2 and 2026Q3 held back for the live new-data demo, plus the generator answer key

@@ -1,0 +1,139 @@
+# P01 File samples
+Collected 2026-12-09 18:54 UTC with `databricks fs cat` (first lines of each file, as delivered).
+
+
+## landing/ecif/2026Q1/ECIF_PARTY_DELTA_20260331.csv
+```
+PARTY_ID|PARTY_TYPE_CD|FIRST_NM|LAST_NM|BIRTH_DT|EMAIL_ADDR|ADDR_LINE_1|CITY_NM|STATE_CD|POSTAL_CD|HH_INCOME_AMT|CREDIT_SCORE|MKTG_OPT_OUT_IND|CUST_SINCE_DT|HOME_BR_NBR|REC_UPDT_TS|SRC_SYS_CD
+100589866|IND|Anna|Mills|2007-12-19|anna.mills85@example.net|209 Dogwood Trail Ln|Raleigh|NC|27609|42000.00|655|N|2026-01-17|103|2026-03-07 02:26:23|ECIF
+100729778|IND|Robert|Lopez|2008-02-27|robert.lopez943@inbox.example.net|9740 Fieldcrest Way|Clayton|NC|27520|41000.00|633|N|2026-03-28|116|2026-03-21 12:29:33|ECIF
+100115718|IND|Donna|Schmidt|2008-01-05|donna.schmidt95@mail.example.com|4951 Sweetgum Path Way|Durham|NC|27713|54000.00|740|N|2026-02-03|106|2026-03-10 19:59:28|ECIF
+```
+
+## landing/core_deposit/2026Q1/DEP_ACCT_20260331.csv
+```
+ACCT_NBR,CIF_NBR,PROD_CD,OPEN_DT,CLOSE_DT,BR_NBR,ACCT_STAT_CD
+4004029285,000100727594,DDA_STD,2026-01-26,,101,A
+4009359967,000100566315,SAV_REG,2026-02-25,,118,A
+4003835124,000100893454,DDA_STD,2026-02-27,,101,A
+```
+
+## landing/core_deposit/2026Q1/DEP_BAL_SNAP_20260331.csv
+```
+ACCT_NBR,SNAP_DT,LEDGER_BAL,AVG_BAL_QTD,TOT_CR_AMT_QTD,TOT_DR_AMT_QTD,NSF_CNT_QTD
+4009772950,2026-03-31,3351.89,3061.16,8215.55,9387.08,1
+4007515498,2026-03-31,12990.98,12865.01,28212.57,29113.88,2
+4003835288,2026-03-31,33945.07,36646.67,759.31,5732.69,0
+```
+
+## landing/core_deposit/2025Q2/_manifest.json
+```
+{
+  "source_system": "CORE_DEPOSIT",
+  "period": "2025Q2",
+  "delivered_ts": "2025-07-05T06:00:00Z",
+  "files": [
+    {
+      "file": "DEP_ACCT_20250630.csv",
+      "record_count": 5480
+    },
+    {
+      "file": "DEP_BAL_SNAP_20250630.csv",
+      "record_count": 417341,
+      "control_total_LEDGER_BAL": 4869034536.92
+    }
+  ]
+}
+```
+
+## landing/digital/2026Q1/digital_activity_20260331.jsonl
+```
+{"customerRef":"100307926","periodEnd":"2026-03-31","loginCount":45,"mobileActive":true,"billPayCount":0,"eStatement":true}
+{"customerRef":"100818217","periodEnd":"2026-03-31","loginCount":92,"mobileActive":true,"billPayCount":0,"eStatement":false}
+{"customerRef":"100173006","periodEnd":"2026-03-31","loginCount":28,"mobileActive":true,"billPayCount":2,"eStatement":true}
+```
+
+## landing/campaign_offer/2026Q1/GOLD_OFFER_DROP_GLD-2026Q1.csv
+```
+offer_id,campaign_cd,cust_ref,offer_cd,channel_cd,drop_dt,credit_tier_at_select,income_band_at_select
+OF-26Q1-000001,GLD-2026Q1,100797957,GOLD_TRVL_DINE,MOBILE,2026-01-09,SP,50K_100K
+OF-26Q1-000002,GLD-2026Q1,100896115,GOLD_GAS_GROC,MAIL,2026-01-08,SP,100K_200K
+OF-26Q1-000003,GLD-2026Q1,100047853,GOLD_GAS_GROC,MAIL,2026-01-03,PR,100K_200K
+```
+
+## landing/campaign_offer/2023Q4/GOLD_OFFER_DROP_GLD-2023Q4.csv
+```
+offer_id,campaign_cd,cust_ref,offer_cd,channel_cd,drop_dt,credit_tier_at_select,income_band_at_select
+OF-23Q4-000001,GLD-2023Q4,100444706,GLD_GG,EMAIL,2023-10-04,PR,50K_100K
+OF-23Q4-000002,GLD-2023Q4,100418947,GLD_GG,MAIL,2023-10-13,PR,50K_100K
+```
+
+## landing/campaign_response/2026Q1/GOLD_OFFER_RESP_GLD-2026Q1_20260704.csv
+```
+resp_id,offer_id,resp_dt,resp_status_cd,card_acct_ref
+R202610000001,OF-26Q1-006616,2025-12-29,ACCEPTED,GC0000009155
+R202610000002,OF-26Q1-010964,2025-12-30,ACCEPTED,GC0000009261
+R202610000003,OF-26Q1-002125,2026-01-02,ACCEPTED,GC0000009000
+```
+
+## landing/campaign_response/2024Q2/_manifest.json
+```
+{
+  "source_system": "CAMPAIGN_TOOL",
+  "period": "2024Q2",
+  "delivered_ts": "2024-10-10T06:00:00Z",
+  "files": [
+    {
+      "file": "GOLD_OFFER_RESP_GLD-2024Q2_20241003.csv",
+      "record_count": 824
+    },
+    {
+      "file": "GOLD_OFFER_RESP_GLD-2024Q2_20241009_RESEND.csv",
+      "record_count": 824
+    }
+  ]
+}
+```
+
+## landing/vendor_report/2026Q1/vendor_cohort_report_GLD-2026Q1.json
+```
+{
+ "campaign": "GLD-2026Q1",
+ "reportDate": "2026-07-09",
+ "vendorRef": "VND-CARDS-01",
+ "rows": [
+  {
+   "dimension": "Total",
+   "segment": "All",
+   "offersSent": 20000,
+   "accepts": 717,
+   "acceptRatePct": 3.58
+  },
+  {
+   "dimension": "Geo Type",
+```
+
+## landing/cpi_food/CUUR0300SAF11.csv
+```
+series_id,year,period,value,footnote_codes
+CUUR0300SAF11,2020,M01,240.809,
+CUUR0300SAF11,2020,M02,241.229,
+CUUR0300SAF11,2020,M03,242.822,
+```
+
+## landing/ref/branch_zip_region.csv
+```
+POSTAL_CD,CITY_NM,GEO_TYPE,BANKING_REGION,HOME_BR_NBR
+27601,Raleigh,Urban,Triangle Central,101
+27603,Raleigh,Urban,Triangle Central,101
+27604,Raleigh,Urban,Triangle Central,101
+```
+
+## landing/ref/offer_code_map.csv
+```
+offer_cd,offer_variant,offer_name,valid_from,valid_to
+GLD_GG,GAS_GROCERIES,Gold 3% Cashback Gas and Groceries,2022-01-01,2023-12-31
+GLD_TD,TRAVEL_DINING,Gold 5x Points Travel and Dining,2022-01-01,2023-12-31
+GOLD_GAS_GROC,GAS_GROCERIES,Gold 3% Cashback Gas and Groceries,2024-01-01,
+GOLD_TRVL_DINE,TRAVEL_DINING,Gold 5x Points Travel and Dining,2024-01-01,
+```

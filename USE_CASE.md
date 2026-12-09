@@ -75,3 +75,6 @@ Bank data is synthetic; grocery price data is public. Which issues we plant, and
 - [S2] Regulation B, 12 CFR 1002 (age is a prohibited basis), and the CFPB exam manual on prescreened offers. https://www.consumerfinance.gov/rules-policy/regulations/1002/
 - [S3] FCRA 15 U.S.C. 1681b(c) and 1681m(d); Regulation V 12 CFR 1022.54 (prescreen opt-out notice). https://www.consumerfinance.gov/rules-policy/regulations/1022/54/
 - [S4] CFPB Consumer Credit Card Market report (2025), spend by category. https://www.consumerfinance.gov/data-research/research-reports/
+
+## Change notes
+- 2026-12-09: Data design set digital activity to quarterly rows (~4.5M, not ~12M monthly) and the vendor report to ~15 rows per campaign (~285). Both were assumptions.

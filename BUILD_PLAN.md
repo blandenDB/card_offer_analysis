@@ -64,3 +64,6 @@ P01 = data generation summary. Evidence files: `evidence/P01_*.txt` to `P12_*.tx
 | Genie | 0.5 |
 | App | 1.25 |
 | Job, evidence, README | 0.75 |
+
+## Change notes
+- **2026-12-09:** Volume `raw` replaced by volumes `landing` (source files per system and quarter, `ref/`, `cpi_food/`) and `holdback` (2026Q2 and 2026Q3 for the live new-data demo, plus the generator answer key); `outbound` comes with the target-list step. Added job `card_offer_release_holdback` and evidence file `evidence/00_answer_key.md`.
