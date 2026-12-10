@@ -1,0 +1,5 @@
+streamlit>=1.40
+altair>=5
+databricks-sql-connector>=3.4
+databricks-sdk>=0.175.0
+psycopg[binary]>=3.2

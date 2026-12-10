@@ -1,0 +1,24 @@
+resources:
+  apps:
+    card_offer_app:
+      name: card-offer-app
+      description: Gold Card Offers for the CDO and the EVP - Data Analytics (governed gold via the user's own access, decisions in Lakebase, Ask Genie).
+      source_code_path: ../src/app
+      user_api_scopes:
+        - sql
+        - dashboards.genie
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: Gold Card Offers
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: lakebase
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/production
+            database: projects/${var.lakebase_project}/branches/production/databases/card-offer
+            permission: CAN_CONNECT_AND_CREATE

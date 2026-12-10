@@ -42,6 +42,7 @@ for r in rows:
     spark.sql(f"GRANT USE SCHEMA ON SCHEMA {S} TO `{p}`")
     for t in tables:
         spark.sql(f"GRANT SELECT ON TABLE {S}.{t} TO `{p}`")
+    spark.sql(f"GRANT EXECUTE ON FUNCTION {S}.f_my_persona TO `{p}`")
     granted.append({"principal_type": r["principal_type"], "persona": r["persona"], "tables": len(tables)})
 
 skipped = spark.sql(f"SELECT count(*) AS n FROM {S}.entitlements WHERE principal_type = 'WORKSPACE_GROUP'").collect()[0]["n"]

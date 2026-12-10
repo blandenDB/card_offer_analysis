@@ -1,0 +1,12 @@
+command: ["streamlit", "run", "app.py"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: LAKEBASE_PROJECT
+    value: card-offer-lakebase
+  - name: PGDATABASE
+    value: card_offer
+  - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+    value: "false"

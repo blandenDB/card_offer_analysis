@@ -27,6 +27,9 @@ variables:
   sp_card_analyst:
     description: Application ID of the non-admin service principal used for the access test (an identifier, not a secret)
     default: cb8ba39c-de19-47ef-bdf2-64b142780102
+  genie_space_id:
+    description: Genie space "Gold Card Offers" (created by src/genie/build_space.py; see src/genie/space_meta.json)
+    default: 01f1f4a6831012a8ab529a868dbdd263
   seed:
     description: Fixed seed for the synthetic data generator
     default: "20261209"

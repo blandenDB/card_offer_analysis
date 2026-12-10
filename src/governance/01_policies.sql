@@ -82,3 +82,12 @@ RETURN CASE WHEN EXISTS (
   SELECT 1 FROM c360_bank.card_offer_analysis.entitlements e
   WHERE (e.principal = current_user() OR is_member(e.principal) OR is_account_group_member(e.principal))
     AND e.sensitive_access) THEN v ELSE NULL END;
+
+-- ---------- Who am I? (used by the app to decide what the signed-in user may do) ----------
+CREATE OR REPLACE FUNCTION c360_bank.card_offer_analysis.f_my_persona()
+RETURNS STRING
+COMMENT 'Personas of the caller as PERSONA:REGION, comma separated (empty if none). Lets the app apply approval rules without reading entitlements.'
+RETURN (
+  SELECT coalesce(concat_ws(',', sort_array(collect_set(concat(e.persona, ':', e.allowed_region)))), '')
+  FROM c360_bank.card_offer_analysis.entitlements e
+  WHERE e.principal = current_user() OR is_member(e.principal) OR is_account_group_member(e.principal));
