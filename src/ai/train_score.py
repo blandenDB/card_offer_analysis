@@ -31,10 +31,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--catalog", required=True)
 ap.add_argument("--schema", required=True)
 ap.add_argument("--seed", type=int, default=20261209)
+ap.add_argument("--allow_rerun", default="false", help="EVAL_PROTOCOL section 8: one scored run; a rerun needs a dated note")
 a = ap.parse_args()
 S = f"{a.catalog}.{a.schema}"
 SEED = a.seed
 spark = SparkSession.builder.getOrCreate()
+if spark.catalog.tableExists(f"{S}.ml_eval_results") and a.allow_rerun.lower() != "true":
+    print(json.dumps({"skipped": True, "reason": "scored run already exists (EVAL_PROTOCOL section 8); pass --allow_rerun true with a dated note"}))
+    raise SystemExit(0)
 rng = np.random.default_rng(SEED)
 
 SEGMENT_CAT = ["geo_type", "income_band", "credit_tier", "campaign_quarter"]

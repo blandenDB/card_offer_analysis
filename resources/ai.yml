@@ -17,6 +17,25 @@ resources:
           spark_python_task:
             python_file: ../src/ai/cohort_scores.py
             parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+        - task_key: genai
+          depends_on:
+            - task_key: cohort_scores
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/genai.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --endpoint, "${var.llm_endpoint}", --prompt_version, "{{job.parameters.prompt_version}}"]
+        - task_key: evaluate_genai
+          depends_on:
+            - task_key: genai
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/evaluate_genai.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --judge_endpoint, "${var.judge_endpoint}", --iteration, "{{job.parameters.iteration}}"]
+      parameters:
+        - name: prompt_version
+          default: "v1"
+        - name: iteration
+          default: "1"
       environments:
         - environment_key: ml
           spec:
