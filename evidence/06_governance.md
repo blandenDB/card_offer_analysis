@@ -1,40 +1,45 @@
 # 06 Governance
 
-Collected 2026-12-09 22:13 UTC. Unity Catalog policies on `c360_bank.card_offer_analysis`. Source: `src/governance/` and `src/pipeline/05_consumption.sql`.
+Collected 2026-12-10 16:52 UTC. Unity Catalog policies on `c360_bank.card_offer_analysis`. Source: `src/governance/` and `src/pipeline/05_consumption.sql`.
 
 ## Part A: same query, each persona (demo owner's entitlements row switched in turn)
 Query: rows, regions and masked values in `customer_profile` and `offer_detail`; rows in `gold_campaign_summary`. The owner keeps SELECT on every table, so this isolates the row filter and masks; P4 would get no grant on these tables in practice.
 ```
 persona             | customer_rows | regions | email_masked | birth_date_hidden | credit_score_hidden | offer_rows | exact_age_hidden | gold_summary_rows
 --------------------+---------------+---------+--------------+-------------------+---------------------+------------+------------------+------------------
-P0_NO_ENTITLEMENT   | 0             | 0       |              |                   |                     | 0          |                  | 51               
-P1_EXECUTIVE        | 295481        | 6       | 295481       | 295481            | 295481              | 339955     | 339955           | 51               
-P2_REGIONAL_ANALYST | 84638         | 1       | 84638        | 84638             | 84638               | 64392      | 64392            | 51               
-P3_FAIR_LENDING     | 295481        | 6       | 0            | 0                 | 4454                | 339955     | 0                | 51               
-P4_CAMPAIGN_OPS     | 295481        | 6       | 0            | 295481            | 295481              | 339955     | 339955           | 51               
+P0_NO_ENTITLEMENT   | 0             | 0       |              |                   |                     | 0          |                  | 57               
+P1_EXECUTIVE        | 300000        | 6       | 300000       | 300000            | 300000              | 379950     | 379950           | 57               
+P2_REGIONAL_ANALYST | 85998         | 1       | 85998        | 85998             | 85998               | 72260      | 72260            | 57               
+P3_FAIR_LENDING     | 300000        | 6       | 0            | 0                 | 4536                | 379950     | 0                | 57               
+P4_CAMPAIGN_OPS     | 300000        | 6       | 0            | 300000            | 300000              | 379950     | 379950           | 57               
 ```
 Credit score hidden includes about 1.5% genuinely missing scores (rule R4).
 
 ## Policies attached (information_schema)
 Row filters:
 ```
-table_name       | function                                      | target_columns
------------------+-----------------------------------------------+---------------
-customer_profile | c360_bank.card_offer_analysis.f_region_filter | banking_region
-offer_detail     | c360_bank.card_offer_analysis.f_region_filter | banking_region
+table_name                | function                                           | target_columns                   
+--------------------------+----------------------------------------------------+----------------------------------
+customer_profile          | c360_bank.card_offer_analysis.f_region_filter      | banking_region                   
+next_campaign_target_list | c360_bank.card_offer_analysis.f_target_list_filter | marketing_opt_out, banking_region
+offer_detail              | c360_bank.card_offer_analysis.f_region_filter      | banking_region                   
 ```
 Column masks:
 ```
-table_name       | column_name      | function                                              
------------------+------------------+-------------------------------------------------------
-customer_profile | address_line_1   | c360_bank.card_offer_analysis.f_mask_contact          
-customer_profile | birth_date       | c360_bank.card_offer_analysis.f_mask_sensitive_date   
-customer_profile | credit_score     | c360_bank.card_offer_analysis.f_mask_sensitive_int    
-customer_profile | email            | c360_bank.card_offer_analysis.f_mask_contact          
-customer_profile | first_name       | c360_bank.card_offer_analysis.f_mask_contact          
-customer_profile | household_income | c360_bank.card_offer_analysis.f_mask_sensitive_decimal
-customer_profile | last_name        | c360_bank.card_offer_analysis.f_mask_contact          
-offer_detail     | age_at_drop      | c360_bank.card_offer_analysis.f_mask_sensitive_int    
+table_name                | column_name      | function                                              
+--------------------------+------------------+-------------------------------------------------------
+customer_profile          | address_line_1   | c360_bank.card_offer_analysis.f_mask_contact          
+customer_profile          | birth_date       | c360_bank.card_offer_analysis.f_mask_sensitive_date   
+customer_profile          | credit_score     | c360_bank.card_offer_analysis.f_mask_sensitive_int    
+customer_profile          | email            | c360_bank.card_offer_analysis.f_mask_contact          
+customer_profile          | first_name       | c360_bank.card_offer_analysis.f_mask_contact          
+customer_profile          | household_income | c360_bank.card_offer_analysis.f_mask_sensitive_decimal
+customer_profile          | last_name        | c360_bank.card_offer_analysis.f_mask_contact          
+next_campaign_target_list | address_line_1   | c360_bank.card_offer_analysis.f_mask_contact          
+next_campaign_target_list | email            | c360_bank.card_offer_analysis.f_mask_contact          
+next_campaign_target_list | first_name       | c360_bank.card_offer_analysis.f_mask_contact          
+next_campaign_target_list | last_name        | c360_bank.card_offer_analysis.f_mask_contact          
+offer_detail              | age_at_drop      | c360_bank.card_offer_analysis.f_mask_sensitive_int    
 ```
 Definitions (the sensitive masks follow the same pattern with `sensitive_access`, returning NULL):
 ```sql

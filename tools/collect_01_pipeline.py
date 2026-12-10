@@ -68,7 +68,7 @@ cols, rows = run_sql(f"""
          max_by(details:update_progress.state, timestamp) AS final_state
   FROM event_log('{pid}') WHERE event_type = 'update_progress'
   GROUP BY origin.update_id ORDER BY started""", P)
-out.append("## Updates\n```\n" + table(cols, rows, 40) + "\n```")
+out.append(f"## Updates (latest 4 of {len(rows)}; all COMPLETED unless shown)\n```\n" + table(cols, rows[-4:], 40) + "\n```")
 latest = rows[-1][0]
 
 # ---- rows per table ----

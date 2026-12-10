@@ -1,115 +1,117 @@
 # 01 Pipeline run
 
-Collected 2026-12-09 21:48 UTC. Pipeline `card_offer_pipeline` (serverless, Lakeflow Spark Declarative Pipelines, SQL), publishing to `c360_bank.card_offer_analysis`. Source: the `landing` volume only (campaigns 2022Q1 to 2026Q1; 2026Q2 and 2026Q3 are still held back, so counts are lower than the all-period answer key).
+Collected 2026-12-10 16:58 UTC. Pipeline `card_offer_pipeline` (serverless, Lakeflow Spark Declarative Pipelines, SQL), publishing to `c360_bank.card_offer_analysis`. Source: the `landing` volume only (campaigns 2022Q1 to 2026Q1; 2026Q2 and 2026Q3 are still held back, so counts are lower than the all-period answer key).
 
-## Updates
+## Updates (latest 4 of 15; all COMPLETED unless shown)
 ```
 update_id                            | started                  | ended                    | seconds | final_state
 -------------------------------------+--------------------------+--------------------------+---------+------------
-68314d68-2237-4a47-81d1-90bb21663b35 | 2026-12-09T21:34:03.711Z | 2026-12-09T21:36:51.659Z | 168.0   | COMPLETED  
-71a25ab4-a93e-4b72-8623-2ac92e5fdd97 | 2026-12-09T21:43:15.543Z | 2026-12-09T21:45:11.758Z | 116.0   | COMPLETED  
-20e021c8-00e2-46f4-b706-02cb93c58c87 | 2026-12-09T21:46:38.994Z | 2026-12-09T21:48:06.743Z | 88.0    | COMPLETED  
+6e109db3-47cd-42a2-b452-6479c20cb538 | 2026-12-10T16:03:46.340Z | 2026-12-10T16:05:23.628Z | 97.0    | COMPLETED  
+a0cd9d06-58b7-4039-bf37-e1ba11f5479d | 2026-12-10T16:36:47.602Z | 2026-12-10T16:38:28.425Z | 101.0   | COMPLETED  
+c0d8afa2-8109-451f-a49d-06251c6d44c6 | 2026-12-10T16:50:16.296Z | 2026-12-10T16:51:48.992Z | 93.0    | COMPLETED  
+c23c6381-cf81-421c-bcc3-b629f164bde2 | 2026-12-10T16:56:25.165Z | 2026-12-10T16:58:01.982Z | 97.0    | COMPLETED  
 ```
 
 ## Rows per table (after the latest update)
 ```
 table                         | rows     
 ------------------------------+----------
-silver_party                  | 303,226  
-silver_deposit_account_latest | 440,707  
-silver_deposit_account        | 437,991  
-silver_deposit_balance        | 8,118,353
-silver_digital_quarter        | 3,762,948
-silver_offer                  | 339,955  
-silver_response_latest        | 12,955   
-silver_response               | 12,727   
-bronze_ecif_party             | 403,226  
-bronze_deposit_account        | 452,314  
-bronze_deposit_balance        | 8,162,806
-bronze_digital_activity       | 3,762,948
-bronze_campaign_offer         | 340,000  
-bronze_campaign_response      | 13,892   
-bronze_vendor_report          | 17       
+silver_party                  | 308,973  
+silver_deposit_account_latest | 475,992  
+silver_deposit_account        | 473,592  
+silver_deposit_balance        | 9,014,413
+silver_digital_quarter        | 4,170,581
+silver_offer                  | 379,950  
+silver_response_latest        | 14,633   
+silver_response               | 14,383   
+bronze_ecif_party             | 418,973  
+bronze_deposit_account        | 489,523  
+bronze_deposit_balance        | 9,058,153
+bronze_digital_activity       | 4,170,581
+bronze_campaign_offer         | 380,000  
+bronze_campaign_response      | 15,570   
+bronze_vendor_report          | 19       
 bronze_cpi_food               | 82       
-bronze_manifest               | 114      
+bronze_manifest               | 126      
 bronze_ref_zip_region         | 39       
 bronze_ref_branch             | 18       
 bronze_ref_offer_code         | 4        
-silver_party_xref             | 303,226  
-silver_customer               | 295,481  
-silver_deposit_quarter        | 5,060,912
-silver_vendor_cohort          | 255      
+silver_party_xref             | 308,973  
+silver_customer               | 300,000  
+silver_deposit_quarter        | 5,616,412
+silver_vendor_cohort          | 285      
 silver_cpi_month              | 82       
-quarantine_deposit_account    | 2,716    
-quarantine_deposit_balance    | 44,453   
+quarantine_deposit_account    | 2,400    
+quarantine_deposit_balance    | 43,740   
 quarantine_digital            | 0        
-quarantine_offer              | 45       
-quarantine_response           | 228      
-recon_file_control            | 136      
-gold_price_context            | 17       
-gold_offer_features           | 339,955  
-gold_campaign_summary         | 51       
-gold_cohort_acceptance        | 2,083    
-gold_vendor_vs_bank           | 255      
+quarantine_offer              | 50       
+quarantine_response           | 250      
+recon_file_control            | 150      
+gold_price_context            | 19       
+gold_offer_features           | 379,950  
+gold_campaign_summary         | 57       
+gold_cohort_acceptance        | 2,330    
+gold_vendor_vs_bank           | 285      
 ```
 
 ## Expectations (from `event_log`, event_type = 'flow_progress')
 Bronze streaming tables: summed over all updates (each file is read once). Materialized views: latest update.
 ```
-dataset                  | rule                        | action | passed    | failed
--------------------------+-----------------------------+--------+-----------+-------
-bronze_campaign_offer    | r1_key_present              | fail   | 340,000   | 0     
-bronze_campaign_response | r1_key_present              | fail   | 13,892    | 0     
-bronze_cpi_food          | r1_key_present              | fail   | 82        | 0     
-bronze_deposit_account   | r1_key_present              | fail   | 452,314   | 0     
-bronze_deposit_balance   | r1_key_present              | fail   | 8,162,806 | 0     
-bronze_digital_activity  | r1_key_present              | fail   | 3,762,948 | 0     
-bronze_ecif_party        | r1_key_present              | fail   | 403,226   | 0     
-bronze_manifest          | r1_key_present              | fail   | 114       | 0     
-bronze_ref_branch        | r1_key_present              | fail   | 18        | 0     
-bronze_ref_offer_code    | r1_key_present              | fail   | 4         | 0     
-bronze_ref_zip_region    | r1_key_present              | fail   | 39        | 0     
-bronze_vendor_report     | r1_key_present              | fail   | 17        | 0     
-gold_offer_features      | features_before_campaign    | fail   | 339,955   | 0     
-gold_price_context       | price_known_before_campaign | fail   | 17        | 0     
-recon_file_control       | r22_file_reconciled         | warn   | 135       | 1     
-recon_file_control       | r2_file_not_empty           | fail   | 136       | 0     
-silver_cpi_month         | r21_value_numeric           | warn   | 81        | 1     
-silver_customer          | r3_income_present           | warn   | 283,603   | 11,878
-silver_customer          | r4_credit_score_valid       | warn   | 291,027   | 4,454 
-silver_customer          | r5_city_in_reference        | warn   | 295,441   | 40    
-silver_customer          | r6_zip_in_reference         | warn   | 295,441   | 40    
-silver_deposit_account   | r8_cif_matches_customer     | drop   | 437,991   | 2,716 
-silver_deposit_balance   | r10_ledger_present          | warn   | 8,162,806 | 0     
-silver_deposit_balance   | r9_account_trusted          | drop   | 8,118,353 | 44,453
-silver_digital_quarter   | r11_customer_known          | drop   | 3,762,948 | 0     
-silver_digital_quarter   | r12_period_matches_file     | warn   | 3,753,948 | 9,000 
-silver_offer             | r13_offer_code_known        | drop   | 339,955   | 45    
-silver_offer             | r14_customer_known          | drop   | 340,000   | 0     
-silver_offer             | r15_drop_in_campaign_qtr    | warn   | 340,000   | 0     
-silver_response          | r16_offer_exists            | drop   | 12,816    | 139   
-silver_response          | r17_response_after_drop     | drop   | 12,866    | 89    
-silver_response          | r19_status_known            | warn   | 12,955    | 0     
-silver_vendor_cohort     | r20_rate_consistent         | warn   | 255       | 0     
+dataset                  | rule                             | action | passed     | failed
+-------------------------+----------------------------------+--------+------------+-------
+bronze_campaign_offer    | r1_key_present                   | fail   | 760,000    | 0     
+bronze_campaign_response | r1_key_present                   | fail   | 31,140     | 0     
+bronze_cpi_food          | r1_key_present                   | fail   | 164        | 0     
+bronze_deposit_account   | r1_key_present                   | fail   | 979,046    | 0     
+bronze_deposit_balance   | r1_key_present                   | fail   | 18,116,306 | 0     
+bronze_digital_activity  | r1_key_present                   | fail   | 8,341,162  | 0     
+bronze_ecif_party        | r1_key_present                   | fail   | 837,946    | 0     
+bronze_manifest          | r1_key_present                   | fail   | 252        | 0     
+bronze_ref_branch        | r1_key_present                   | fail   | 36         | 0     
+bronze_ref_offer_code    | r1_key_present                   | fail   | 8          | 0     
+bronze_ref_zip_region    | r1_key_present                   | fail   | 78         | 0     
+bronze_vendor_report     | r1_key_present                   | fail   | 38         | 0     
+gold_offer_features      | features_before_campaign         | fail   | 379,950    | 0     
+gold_price_context       | price_known_before_campaign      | fail   | 19         | 0     
+gold_scoring_features    | scoring_features_before_campaign | warn   | 197,353    | 0     
+recon_file_control       | r22_file_reconciled              | warn   | 149        | 1     
+recon_file_control       | r2_file_not_empty                | fail   | 150        | 0     
+silver_cpi_month         | r21_value_numeric                | warn   | 81         | 1     
+silver_customer          | r3_income_present                | warn   | 287,964    | 12,036
+silver_customer          | r4_credit_score_valid            | warn   | 295,464    | 4,536 
+silver_customer          | r5_city_in_reference             | warn   | 299,960    | 40    
+silver_customer          | r6_zip_in_reference              | warn   | 299,960    | 40    
+silver_deposit_account   | r8_cif_matches_customer          | drop   | 473,592    | 2,400 
+silver_deposit_balance   | r10_ledger_present               | warn   | 9,058,153  | 0     
+silver_deposit_balance   | r9_account_trusted               | drop   | 9,014,413  | 43,740
+silver_digital_quarter   | r11_customer_known               | drop   | 4,170,581  | 0     
+silver_digital_quarter   | r12_period_matches_file          | warn   | 4,161,581  | 9,000 
+silver_offer             | r13_offer_code_known             | drop   | 379,950    | 50    
+silver_offer             | r14_customer_known               | drop   | 380,000    | 0     
+silver_offer             | r15_drop_in_campaign_qtr         | warn   | 380,000    | 0     
+silver_response          | r16_offer_exists                 | drop   | 14,483     | 150   
+silver_response          | r17_response_after_drop          | drop   | 14,533     | 100   
+silver_response          | r19_status_known                 | warn   | 14,633     | 0     
+silver_vendor_cohort     | r20_rate_consistent              | warn   | 285        | 0     
 ```
 
 ## Quarantine (every DROP ROW rule keeps its rows here with a reason)
 ```
 quarantine_table           | reason                                              | rows 
 ---------------------------+-----------------------------------------------------+------
-quarantine_deposit_account | R8: CIF_NBR matches no ECIF party                   | 2716 
-quarantine_deposit_balance | R9: balance for an account with no trusted customer | 44453
-quarantine_offer           | R13: offer code not in the offer code map           | 45   
-quarantine_response        | R17: response dated before the offer drop           | 89   
-quarantine_response        | R16: offer_id does not exist                        | 139  
+quarantine_deposit_account | R8: CIF_NBR matches no ECIF party                   | 2400 
+quarantine_deposit_balance | R9: balance for an account with no trusted customer | 43740
+quarantine_offer           | R13: offer code not in the offer code map           | 50   
+quarantine_response        | R17: response dated before the offer drop           | 100  
+quarantine_response        | R16: offer_id does not exist                        | 150  
 ```
-R7 dedupe: 7745 duplicate ECIF parties merged into a surviving customer.
+R7 dedupe: 8973 duplicate ECIF parties merged into a surviving customer.
 
 ## Reconciliation (`recon_file_control`)
 ```
 status     | files | control_rows | landed_rows
 -----------+-------+--------------+------------
-RECONCILED | 135   | 12719300     | 12719300   
+RECONCILED | 149   | 14116944     | 14116944   
 BREAK      | 1     | 417341       | 416141     
 ```
 Breaks:
@@ -127,4 +129,4 @@ GOLD_OFFER_RESP_GLD-2024Q2_20241009_RESEND.csv | 937         | 0           | 0  
 ```
 
 ## Rerun test
-Counted every table, ran `databricks bundle run card_offer_pipeline` again with no new files (update `20e021c8-00e2-46f4-b706-02cb93c58c87`), counted again. Result: **no table changed** (36 of 36 tables identical).
+Counted every table, ran `databricks bundle run card_offer_pipeline` again with no new files (update `c23c6381-cf81-421c-bcc3-b629f164bde2`), counted again. Result: **no table changed** (36 of 36 tables identical).
