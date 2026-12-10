@@ -36,6 +36,10 @@ RULES = """Rules:
 - Compare rates with the 5.0% acceptance threshold and the 3.0% breakeven given in the facts.
 - If you suggest why something happened, write it as a likely explanation (use "likely" or "may") and name the fact it rests on. Never state a cause as fact.
 - Do not repeat a ranking as an insight; say what the numbers mean for the next campaign.
+- Do not calculate any new number (no differences, ratios, products or estimates). If a number you want is not in the facts, say it in words instead.
+- Name only campaigns that appear in the facts.
+- Do not mention revenue, profit, cost, budgets, systems, data processes or test sizes: the facts do not contain them.
+- Start every recommendation with "Recommendation:" and base it on a stated fact.
 - Plain, short sentences for a bank executive."""
 
 PROMPT_A1 = ("You draft the quarterly Gold card campaign write-up for the Chief Data Officer and the EVP - Data Analytics "
@@ -106,6 +110,16 @@ def number_check(facts_json, response_json):
     return len(bad) == 0, len(found), [str(int(b)) if b == int(b) else str(b) for b in bad]
 
 
+def history_rows(hist):
+    out, prev = [], None
+    for _, h in hist.iterrows():
+        rate = pct(h["accept_rate"])
+        out.append({"campaign": h["campaign_cd"], "offers": int(h["offers"]), "accepts": int(h["accepts"]),
+                    "accept_rate_pct": rate, "change_vs_previous_pts": None if prev is None else round(rate - prev, 1)})
+        prev = rate
+    return out
+
+
 def as_dict(p):
     if p is None:
         return {}
@@ -144,15 +158,22 @@ for cq in ["2026Q1", "2026Q2", "2026Q3"]:
     gap = v[v["comparable"]].assign(ab=lambda d: d["rate_gap_pts"].abs()).sort_values("ab", ascending=False).iloc[0]
     price = pc[pc["campaign_qtr"] == cq].iloc[0]
     facts = {
-        "campaign": f"GLD-{cq}", "acceptance_threshold_pct": 5.0, "breakeven_pct": 3.0,
+        "product": "Gold credit card offers (two variants)", "campaign": f"GLD-{cq}",
+        "next_campaign": f"GLD-{y + (q == 4)}Q{q % 4 + 1}", "acceptance_threshold_pct": 5.0, "breakeven_pct": 3.0,
         "offers": int(allr["offers"]), "accepts": int(allr["accepts"]), "accept_rate_pct": pct(allr["accept_rate"]),
+        "margin_vs_threshold_pts": round(pct(allr["accept_rate"]) - 5.0, 1),
+        "margin_vs_breakeven_pts": round(pct(allr["accept_rate"]) - 3.0, 1),
         "same_quarter_last_year": {"campaign": f"GLD-{ly}", "accept_rate_pct": pct(lyr["accept_rate"]),
                                    "change_pts": round(pct(allr["accept_rate"]) - pct(lyr["accept_rate"]), 1)},
         "by_offer": [{"offer": OFFER[r["offer_variant"]], "offers": int(r["offers"]), "accepts": int(r["accepts"]),
-                      "accept_rate_pct": pct(r["accept_rate"])} for _, r in by.iterrows()],
+                      "accept_rate_pct": pct(r["accept_rate"]),
+                      "same_quarter_last_year_rate_pct": pct(cs[(cs["campaign_qtr"] == ly) & (cs["offer_variant"] == r["offer_variant"])].iloc[0]["accept_rate"]),
+                      "change_vs_last_year_pts": round(pct(r["accept_rate"]) - pct(cs[(cs["campaign_qtr"] == ly) & (cs["offer_variant"] == r["offer_variant"])].iloc[0]["accept_rate"]), 1),
+                      "margin_vs_threshold_pts": round(pct(r["accept_rate"]) - 5.0, 1)} for _, r in by.iterrows()],
         "cohorts_with_100_plus_offers": int(len(cells)), "cohorts_above_threshold": int(len(above)),
         "top_cohorts_above_threshold": [{"cohort": r["cohort_label"], "offer": OFFER[r["offer_variant"]], "offers": int(r["offers"]),
-                                         "accepts": int(r["accepts"]), "accept_rate_pct": pct(r["accept_rate"])}
+                                         "accepts": int(r["accepts"]), "accept_rate_pct": pct(r["accept_rate"]),
+                                         "margin_vs_threshold_pts": round(pct(r["accept_rate"]) - 5.0, 1)}
                                         for _, r in above.head(5).iterrows()],
         "vendor_report": {"vendor_rate_pct": float(vt["vendor_rate_pct"]), "bank_rate_pct": float(vt["bank_rate_pct"]),
                           "largest_gap": {"dimension": gap["dimension"], "segment": gap["segment"],
@@ -166,7 +187,7 @@ w = run_ai(a1, PROMPT_A1, SCHEMA_A1, DDL_A1, "v_a1_facts")
 w = w.join(pd.json_normalize(w["parsed"].apply(as_dict)))
 chk = w.apply(lambda r: number_check(r["facts_json"], r["raw_response"]), axis=1)
 w["number_check_pass"], w["numbers_checked"], w["numbers_not_in_facts"] = zip(*chk)
-w["model"], w["prompt_version"] = a.endpoint, f"a1-{a.prompt_version}"
+w["model"], w["prompt_version"], w["prompt_text"] = a.endpoint, f"a1-{a.prompt_version}", PROMPT_A1
 w["generated_at"] = pd.Timestamp.now(tz="UTC")
 spark.createDataFrame(w.drop(columns=["parsed"])).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{S}.genai_writeup")
 
@@ -184,12 +205,14 @@ for _, r in cs2.iterrows():
                 .replace("campaign_quarter=", "campaign quarter: ").replace("_", " "))
         drivers.append({"driver": name, "points": pts})
     facts = {
-        "next_campaign": r["campaign_cd"], "acceptance_threshold_pct": 5.0, "breakeven_pct": 3.0,
+        "product": "Gold credit card offer", "next_campaign": r["campaign_cd"], "acceptance_threshold_pct": 5.0, "breakeven_pct": 3.0,
         "cohort": f"{r['geo_type']} / {INCOME[r['income_band']]} / {TIER[r['credit_tier']]}", "offer": OFFER[r["offer_variant"]],
         "eligible_customers": int(r["eligible_customers"]), "expected_accept_rate_pct": pct(r["expected_rate"]),
         "expected_above_threshold": bool(r["above_threshold"]),
-        "history_last_4_campaigns": [{"campaign": h["campaign_cd"], "offers": int(h["offers"]), "accepts": int(h["accepts"]),
-                                      "accept_rate_pct": pct(h["accept_rate"])} for _, h in hist.iterrows()],
+        "margin_vs_threshold_pts": round(pct(r["expected_rate"]) - 5.0, 1),
+        "margin_vs_breakeven_pts": round(pct(r["expected_rate"]) - 3.0, 1),
+        "expected_accepts_if_all_offered": int(round(r["eligible_customers"] * r["expected_rate"])),
+        "history_last_4_campaigns": history_rows(hist),
         "model_drivers": drivers,
         "drivers_note": "points = the model's lift over an average customer (100 points = 1.0 on the log-odds scale)",
     }
@@ -200,7 +223,7 @@ e = run_ai(a2, PROMPT_A2, SCHEMA_A2, DDL_A2, "v_a2_facts")
 e = e.join(pd.json_normalize(e["parsed"].apply(as_dict)))
 chk = e.apply(lambda r: number_check(r["facts_json"], r["raw_response"]), axis=1)
 e["number_check_pass"], e["numbers_checked"], e["numbers_not_in_facts"] = zip(*chk)
-e["model"], e["prompt_version"] = a.endpoint, f"a2-{a.prompt_version}"
+e["model"], e["prompt_version"], e["prompt_text"] = a.endpoint, f"a2-{a.prompt_version}", PROMPT_A2
 e["generated_at"] = pd.Timestamp.now(tz="UTC")
 spark.createDataFrame(e.drop(columns=["parsed"])).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{S}.genai_cohort_explanations")
 

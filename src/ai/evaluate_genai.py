@@ -37,6 +37,9 @@ GUIDELINES = {
                 "can be found in, or directly read from, the facts. Wording that restates a fact is fine.",
     "actionable": "The response includes at least one specific next step that an analyst or campaign owner can take for the "
                   "next campaign, tied to a named cohort, offer or campaign in the facts.",
+    "grounded_facts": "Every factual statement and every number in the response comes from the facts in the inputs. "
+                      "Recommendations and next steps are allowed if they are presented as recommendations and are based on "
+                      "facts that are stated.",
     "no_invented_data": "The response does not invent people, names, amounts, dates, documents, vendors, systems or causes that "
                         "are not in the facts, and any explanation of why something happened is labelled as likely or possible, "
                         "not stated as a fact.",
