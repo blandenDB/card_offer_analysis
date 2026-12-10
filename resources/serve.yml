@@ -1,0 +1,34 @@
+resources:
+  jobs:
+    card_offer_serve:
+      name: card_offer_serve
+      description: Build cohort-level serving tables, sync them to Lakebase (snapshot), and keep the native human-owned tables (insert missing keys only).
+      max_concurrent_runs: 1
+      parameters:
+        - name: app_sp
+          default: ""
+      tasks:
+        - task_key: serving_tables
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/01_serving_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+        - task_key: synced_tables
+          depends_on: [{task_key: serving_tables}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/02_synced_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --project, "${var.lakebase_project}"]
+        - task_key: app_tables
+          depends_on: [{task_key: synced_tables}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/03_app_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --project, "${var.lakebase_project}", --app_sp, "{{job.parameters.app_sp}}"]
+      environments:
+        - environment_key: serve
+          spec:
+            environment_version: "3"
+            dependencies:
+              - "databricks-sdk>=0.175.0"
+              - "psycopg[binary]>=3.2"
