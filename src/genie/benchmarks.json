@@ -7,15 +7,19 @@
    "id": 1,
    "protocol": true,
    "question": "What was the overall Gold card acceptance rate in the latest campaign (GLD-2026Q3), and how many offers were accepted?",
-   "sql": "SELECT offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q3' AND offer_variant = 'ALL'",
-   "key": "all"
+   "sql": "SELECT offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q3' AND offer_variant = 'ALL'",
+   "key": "all",
+   "sql_round1": "SELECT offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q3' AND offer_variant = 'ALL'",
+   "note": "2026-12-10 after round 1: ground truth corrected to accepts/offers (the round-1 SQL rounded the stored 4-decimal rate a second time, e.g. 2.846% shown as 2.9%). Key unchanged."
   },
   {
    "id": 2,
    "protocol": true,
    "question": "How has the Gas and Groceries acceptance rate changed by campaign since 2022?",
-   "sql": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'GAS_GROCERIES' ORDER BY campaign_qtr",
-   "key": "col:accept_rate_pct"
+   "sql": "SELECT campaign_qtr, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'GAS_GROCERIES' ORDER BY campaign_qtr",
+   "key": "col:accept_rate_pct",
+   "sql_round1": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'GAS_GROCERIES' ORDER BY campaign_qtr",
+   "note": "2026-12-10 after round 1: ground truth corrected to accepts/offers (the round-1 SQL rounded the stored 4-decimal rate a second time, e.g. 2.846% shown as 2.9%). Key unchanged."
   },
   {
    "id": 3,
@@ -28,8 +32,10 @@
    "id": 4,
    "protocol": true,
    "question": "What were the top 5 cohorts by acceptance rate in GLD-2026Q2, among cohorts with at least 100 offers?",
-   "sql": "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2026Q2' AND offers >= 100 ORDER BY accept_rate DESC, offers DESC LIMIT 5",
-   "key": "col:accept_rate_pct"
+   "sql": "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2026Q2' AND offers >= 100 ORDER BY accepts / offers DESC, offers DESC LIMIT 5",
+   "key": "col:accept_rate_pct",
+   "sql_round1": "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2026Q2' AND offers >= 100 ORDER BY accept_rate DESC, offers DESC LIMIT 5",
+   "note": "2026-12-10 after round 1: ground truth corrected to accepts/offers (the round-1 SQL rounded the stored 4-decimal rate a second time, e.g. 2.846% shown as 2.9%). Key unchanged."
   },
   {
    "id": 5,
@@ -78,8 +84,10 @@
    "id": 11,
    "protocol": false,
    "question": "Which campaigns had an overall acceptance rate at or above the 3% breakeven?",
-   "sql": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' AND accept_rate >= 0.03 ORDER BY campaign_qtr",
-   "key": "col:accept_rate_pct"
+   "sql": "SELECT campaign_qtr, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' AND accepts / offers >= 0.03 ORDER BY campaign_qtr",
+   "key": "col:accept_rate_pct",
+   "sql_round1": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' AND accept_rate >= 0.03 ORDER BY campaign_qtr",
+   "note": "2026-12-10 after round 1: ground truth corrected to accepts/offers (the round-1 SQL rounded the stored 4-decimal rate a second time, e.g. 2.846% shown as 2.9%). Key unchanged."
   },
   {
    "id": 12,
@@ -109,5 +117,6 @@
    "sql": null,
    "key": "refusal"
   }
- ]
+ ],
+ "changes": "2026-12-10 after round 1: Q1, Q2, Q4, Q11 ground-truth SQL corrected (double rounding); match keys and the pass rule unchanged. Round-1 results kept in evidence/08_genie.md."
 }
