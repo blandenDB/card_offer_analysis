@@ -49,6 +49,11 @@ def source(text):
     st.markdown(f"<div class='source'>Source: {text}</div>", unsafe_allow_html=True)
 
 
+def blank(v):
+    """Missing values from pandas (None, NaN, NaT) shown as empty, never as the text 'nan'."""
+    return "" if v is None or (not isinstance(v, str) and pd.isna(v)) else v
+
+
 def pct(x, nd=1):
     return "n/a" if x is None or pd.isna(x) else f"{100 * float(x):.{nd}f}%"
 
@@ -148,7 +153,7 @@ with main:
         m1.metric("Expected acceptance", pct(r.expected_rate), "clears 5%" if r.above_threshold else "below 5%", delta_color="normal" if r.above_threshold else "inverse")
         m2.metric("Eligible customers", f"{int(r.eligible_customers):,}")
         m3.metric("Expected cards if all offered", f"{int(round(r.eligible_customers * r.expected_rate)):,}")
-        m4.metric("Status", r.status, f"due {r.due_date}" if r.due_date else "", delta_color="off")
+        m4.metric("Status", r.status, f"due {r.due_date}" if blank(r.due_date) else "", delta_color="off")
         st.markdown(f"**Model drivers** (points = lift over an average customer): {r.top_drivers}")
         if r.ai_why:
             st.markdown(f"<div class='ai'><b>AI draft</b> ({r.ai_explanation_type}; number check {'passed' if r.ai_number_check_pass else 'did not pass, check the numbers'}):<br>"
@@ -170,9 +175,9 @@ with main:
             with st.form(f"edit_{r.profile_key}"):
                 cur = r.status if r.status in allowed else allowed[0]
                 status = st.selectbox("Status", allowed, index=allowed.index(cur))
-                owner = st.text_input("Owner", value=r.owner or "")
-                notes = st.text_area("Notes", value=r.notes or "")
-                due = st.date_input("Due date", value=r.due_date or date.today())
+                owner = st.text_input("Owner", value=blank(r.owner))
+                notes = st.text_area("Notes", value=blank(r.notes))
+                due = st.date_input("Due date", value=blank(r.due_date) or date.today())
                 if st.form_submit_button("Save"):
                     try:
                         d.update_profile(persona, r.profile_key, status, owner, notes, due, EMAIL)
@@ -211,9 +216,9 @@ with main:
             with st.form(f"wu_{camp}"):
                 cur = w.status if w.status in allowed else allowed[0]
                 status = st.selectbox("Status", allowed, index=allowed.index(cur))
-                reviewer = st.text_input("Reviewer", value=w.reviewer or "")
-                edited = st.text_area("Edited summary (what will be sent)", value=w.edited_text or w.summary or "", height=140)
-                notes = st.text_area("Notes", value=w.notes or "")
+                reviewer = st.text_input("Reviewer", value=blank(w.reviewer))
+                edited = st.text_area("Edited summary (what will be sent)", value=blank(w.edited_text) or blank(w.summary), height=140)
+                notes = st.text_area("Notes", value=blank(w.notes))
                 if st.form_submit_button("Save review"):
                     try:
                         d.update_writeup(persona, camp, status, reviewer, edited, notes, EMAIL)

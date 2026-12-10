@@ -66,3 +66,14 @@ FROM `c360_bank`.`card_offer_analysis`.`gold_campaign_summary`
 WHERE `campaign_cd` = 'GLD-2026Q3'
   AND `offer_variant` = 'ALL'
 ```
+
+## 5. End-to-end edit through the deployed app (by a person, 2026-12-10)
+The demo owner (persona P1) opened Target profiles in the deployed app and clicked Save twice. Lakebase `app.change_history` (newest first; the signed-in user's email is redacted here):
+```
+id  | business_key                                   | field  | old      | new      | changed_by
+119 | GLD-2026Q4|GAS_GROCERIES|Suburban|50K_100K|SP  | status | ON_HOLD  | PROPOSED | <signed-in user>
+118 | GLD-2026Q4|GAS_GROCERIES|Suburban|100K_200K|PR | notes  |          | approved | <signed-in user>
+117 | GLD-2026Q4|GAS_GROCERIES|Suburban|100K_200K|PR | owner  |          | nan      | <signed-in user>
+116 | GLD-2026Q4|GAS_GROCERIES|Suburban|100K_200K|PR | status | PROPOSED | APPROVED | <signed-in user>
+```
+Row 117 exposed a bug: an empty Owner field was saved as the text "nan" (pandas missing value). Fixed in `app.py` (missing values shown as blank) and the stored value cleared by a data fix, which the trigger also logged. Each Save produced one history row per changed field.
