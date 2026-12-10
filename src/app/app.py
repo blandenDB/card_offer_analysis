@@ -67,6 +67,10 @@ st.markdown("<div class='journey'><div>1. Quarterly files land (customer, deposi
             "<div>4. Propensity model per offer (MLflow, Unity Catalog)</div>"
             "<div>5. Lakebase: target profiles and decisions</div><div>6. This app and Genie</div></div>", unsafe_allow_html=True)
 
+if st.button("Refresh my access", help="Re-reads your persona and data (use after an access change)"):
+    st.cache_data.clear()
+    st.rerun()
+
 main, side = st.columns([3.2, 1.3], gap="large")
 
 with main:
@@ -234,7 +238,7 @@ with side:
     st.markdown("### Ask Genie")
     st.caption("Answers use your own access: the row filter and masks apply.")
     samples = ["What was the overall acceptance rate in the latest campaign?",
-               "Which cohorts cleared the 5% threshold in GLD-2026Q2?",
+               "Which cohorts with at least 100 offers cleared the 5% threshold in GLD-2026Q2?",
                "Which cohorts are expected to clear 5% in the next campaign?"]
     for i, s in enumerate(samples):
         if st.button(s, key=f"sample_{i}", use_container_width=True):

@@ -19,6 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--template", required=True)
 ap.add_argument("--title", default="Gold Card Offer Analysis - Arkterus Bank")
 ap.add_argument("--text-only", action="store_true", help="only rewrite deck/DECK_TEXT.md and deck/SPEAKER_NOTES.md")
+ap.add_argument("--update-notes", default="", help="presentation ID: replace its speaker notes, then rewrite the text files")
 a = ap.parse_args()
 TOK = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
 QP = "gcp-dev-field-eng-aiapiquota"
@@ -54,7 +55,7 @@ SLIDES = [
      "ph": {("CENTERED_TITLE", 0): "Arkterus Bank can choose its own Gold card targets",
             ("SUBTITLE", 1): "Gold Card Offer Analysis for the Chief Data Officer and the EVP - Data Analytics",
             ("SUBTITLE", 2): "December 2026  |  synthetic bank data, public BLS prices"},
-     "notes": N + "Purpose: set the change in one line. Talk track: today the vendor picks who gets a Gold card offer; this shows the bank can pick its own targets from its own data, and prove it. Evidence: all bank data is synthetic; grocery prices are public BLS data. Transition: here is the answer up front. Likely question: is this real data? No, synthetic, built to behave like the bank's."},
+     "notes": N + "Say: When we spoke you described a vendor report you cannot check and acceptance at breakeven. Today I'll show that the bank can choose its own Gold card targets and prove it. For you, that means decisions you can explain to the board. | Point: the title. | Next: \"Here is the answer up front.\" | Ready: synthetic data built to behave like yours; grocery prices are real BLS data."},
     {"id": "slide02", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The bank's own data finds who the vendor misses",
             ("BODY", 3): "The ask: a two-phase pilot on the next two campaigns, shadow first, then a split test",
@@ -62,13 +63,13 @@ SLIDES = [
             ("SUBTITLE", 1): "5.89% vs 5.49%", ("BODY", 1): "The bank's model beats a dashboard baseline on its top quarter of offers (test campaigns 2026)",
             ("SUBTITLE", 2): "20,000", ("BODY", 2): "Customers on the next campaign's list, from 2 approved cohorts, none opted out"},
      "size": {"SUBTITLE": 26, "BODY": 16},
-     "notes": N + "Purpose: the answer before the detail. Talk track: three numbers. The bank's best responders are suburban middle-class households on Gas and Groceries, up from 7.5% to 21.5%, yet they get 7% of offers. The bank's own model ranks offers better than a good dashboard (5.89% vs 5.49%, CI +0.14 to +0.65 points). And the next campaign's 20,000-customer list is ready from cohorts the bank approved. Evidence: 00, 05, 09. Transition: why this matters now. Likely question: why not just ask the vendor to change? Because the bank cannot see or check the vendor's logic."},
+     "notes": N + "Say: Your best responders, suburban middle-class households on Gas and Groceries, went from 7.5% to 21.5%, yet get 7% of offers. The bank's own model beats a good dashboard on its top quarter of offers, 5.89% against 5.49%. The next list of 20,000 is ready. For you: more cards from the same spend. Ask the room: which of these matters most to you? | Point: the three numbers, then the ask line. | Next: \"Why this matters now.\" | Ready: CI +0.14 to +0.65 points; 2 approved cohorts; none opted out."},
     {"id": "slide03", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "$3.8M spent at breakeven, with the signal unexplained",
             ("BODY", 1): "19 campaigns × $200,000 since Q1 2022; the latest campaign accepted at 2.5% against a 3% breakeven",
             ("BODY", 0): "Suburban middle-class Gas and Groceries acceptance rose from 7.5% to 21.5%, but nobody can say why\nThe board wants +8% new Gold cards by year 3\nPrescreened offers are firm offers, and the selection criteria must be kept for 3 years (FCRA)\nFood, grocery and restaurant spend is over 20% of US card volume (CFPB, 2024)"},
      "size": {"BODY": 18},
-     "notes": N + "Purpose: one number for the pain and the reasons to act now. Talk track: $3.8M over 19 campaigns at roughly breakeven; the latest campaign was 2.5%. The bank's strongest signal is unexplained, the board wants growth, and examiners expect explainable selection criteria. Evidence: USE_CASE.md sections 2 and 3, sources S3 and S4. Transition: what changes. Likely question: is 3% really breakeven? It is the bank's own figure: $200K per 20,000 offers is about $333 a card."},
+     "notes": N + "Say: 19 campaigns at $200,000 each, $3.8M, at roughly breakeven; the latest was 2.5%. Your strongest signal is unexplained, the board wants +8% cards, and examiners expect selection criteria you can show. For you, waiting costs another campaign at breakeven. | Point: the red line, then the four bullets. | Next: \"So what changes?\" | Ready: 3% breakeven is your $200K per 600 cards; FCRA keeps criteria 3 years."},
     {"id": "slide04", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "From the vendor's black box to a bank-owned process",
             ("BODY", 2): "Same customers, same offers: what changes is who decides and what can be shown",
@@ -77,12 +78,12 @@ SLIDES = [
             ("SUBTITLE", 1): "Tomorrow: the bank decides",
             ("BODY", 1): "The bank scores its own customers; analysts approve\nCohorts by region, income, credit and offer\nDashboards, Genie and a drafted write-up on day one\nGoverned in Unity Catalog; every list traceable"},
      "size": {"SUBTITLE": 20, "BODY": 17},
-     "notes": N + "Purpose: before and after in four rows. Talk track: targeting, insight depth, time to insight, trust. Evidence: USE_CASE.md section 5. Transition: how it works as one flow. Likely question: does the vendor go away? No, it still sends the offers; the bank decides who gets them."},
+     "notes": N + "Say: Same customers, same offers. What changes is who decides and what you can show: the bank scores its own customers, sees cohorts in several dimensions, and keeps every list traceable. For you, the vendor still sends offers; you decide who gets them. | Point: left column, then right. | Next: \"Here is how it works.\" | Ready: no change to offer fulfilment."},
     {"id": "slide05", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "Six sources in; only two decisions need a person",
             ("BODY", 1): "One quarterly job runs every step; people approve the targets and the write-up"},
      "flow": True,
-     "notes": N + "Purpose: the whole system in one picture. Talk track: quarterly files land; the pipeline checks them with 22 rules, quarantines bad rows and reconciles every file; Unity Catalog governs the gold tables; the model scores customers and GenAI drafts the write-up; Lakebase holds decisions. A person approves target profiles and the write-up; everything else is one 12-task job. Evidence: 01, 09. Transition: what you are about to see. Likely question: what happens when a file is wrong? The rows go to quarantine with a reason, and a reconciliation break shows up (1 planted break was caught)."},
+     "notes": N + "Say: Six sources land each quarter and one job runs every step. Only two decisions need a person: approving target profiles and approving the write-up. For you, your team's time moves from formatting reports to making decisions. | Point: left to right, then the two red boxes. | Next: \"Let me show you.\" | Ready: 22 quality rules; bad rows quarantined with a reason; 1 planted break caught."},
     {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "What you'll see: four stops in the app",
             ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
@@ -90,7 +91,7 @@ SLIDES = [
                ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
                ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
                ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
-     "notes": N + "Purpose: set up the demo so the audience knows what to look for. Talk track: four stops, one thing to watch at each. Evidence: 10 (12 rows for an executive vs 3 for a regional analyst), 07, 08. Transition: what each leader gets. Likely question: can I ask my own question? Yes, in Ask Genie."},
+     "notes": N + "Say: Four stops. Watch the 5% line, what a regional analyst can see, and the AI draft labelled for review. | Point: the four cards. | Next: open the app. | Ready: the demo uses the live app on synthetic data."},
     {"id": "slide07", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "Each leader gets their own KPIs moved",
             ("BODY", 2): "Numbers from the test campaigns and the next campaign's forecast",
@@ -99,7 +100,7 @@ SLIDES = [
             ("SUBTITLE", 1): "EVP - Data Analytics",
             ("BODY", 1): "All 106 reportable cohorts analysed in-house\nGenie answers 10 of 10 benchmark questions\nWrite-ups drafted on file landing, reviewed by analysts"},
      "size": {"SUBTITLE": 20, "BODY": 17},
-     "notes": N + "Purpose: put each leader's own KPI on the slide. Talk track: for the CDO, acceptance against the 5% threshold and the board target; for the EVP, how much the team can analyse itself and how fast. Evidence: 05, 08, HEADLINES. Transition: what it is worth. Likely question: is 9 of 106 a forecast? Yes, a model forecast for the next campaign, not a result."},
+     "notes": N + "Say: For the CDO: acceptance against 5%, 9 of 106 cohorts expected to clear it, and the board target. For the EVP: every cohort analysed in-house and plain-English answers. Ask the room: which KPI do you report upward first? | Point: CDO column, then EVP. | Next: \"What is it worth?\" | Ready: 9 of 106 is a forecast; Genie 10 of 10 benchmarks."},
     {"id": "slide08", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The value case, with every assumption shown",
             ("BODY", 3): "Illustrative values, not results; the bank's own numbers match the vendor's within 0.04 points",
@@ -107,7 +108,7 @@ SLIDES = [
             ("SUBTITLE", 1): "$120K a year", ("BODY", 1): "Analyst time once drafts pass review. Assumes 5 analysts, up to 3 weeks a quarter, two thirds less, $3,000 a week",
             ("SUBTITLE", 2): "2,511 cards", ("BODY", 2): "Board target by year 3 (+8% on 2,325 in 2025); 5% on 80,000 offers would give 4,000"},
      "size": {"SUBTITLE": 26, "BODY": 16},
-     "notes": N + "Purpose: value with nothing hidden. Talk track: $533K comes from moving acceptance from 3% to 5% at the bank's own breakeven value per card; $120K is analyst time and only counts once the drafts pass review, which they do not yet; the board target is met with headroom at 5%. No saving is claimed on the vendor fee. Evidence: USE_CASE.md section 6, HEADLINES value case. Transition: why you can trust it. Likely question: can the bank really fill 20,000 offers at 5%? The next list's model forecast averages 9.2%, but that is a forecast, which is why we propose a pilot."},
+     "notes": N + "Say: About $533K a year if acceptance moves from 3% to 5%, at your own breakeven value per card. Analyst time is worth about $120K, but only once the drafts pass review. No saving is claimed on the vendor fee. For you, the value comes from more cards, not lower cost. | Point: each card's assumption line. | Next: \"Why you can trust these numbers.\" | Ready: $333 a card; 4 campaigns a year; illustrative, not a result."},
     {"id": "slide09", "master": "Databricks Theme: Light", "layout": "11 Content C - 3 Column",
      "ph": {("TITLE", 0): "Trust it: governed, tested and honest about limits",
             ("BODY", 3): "Rules for success were written before any result",
@@ -115,7 +116,7 @@ SLIDES = [
             ("SUBTITLE", 1): "Tested", ("BODY", 1): "Cash-flow strain and grocery prices: reported as no claim\nAI drafts failed the rules, so they stay analyst-reviewed\nNo age group below 0.8 in the fair-lending check",
             ("SUBTITLE", 2): "Traceable", ("BODY", 2): "149 files reconciled; the 1 planted break caught\nOne history row for every change\nLineage from raw file to target list"},
      "size": {"SUBTITLE": 20, "BODY": 16},
-     "notes": N + "Purpose: earn trust by showing limits as well as wins. Talk track: governance applies in every tool; the tests were fixed before results, and two claims failed and are reported as failed; the GenAI drafts did not pass the rules, so a person reviews them; every file, change and list is traceable. Evidence: 06, 05, 01, 07. Transition: the platform on one page. Likely question: what failed exactly? The cash-flow strain gain was 0.0069 AUC against a 0.01 rule, and grocery prices moved opposite to acceptance."},
+     "notes": N + "Say: Access follows the person in every tool. The tests were written before the results, and two claims failed and are reported as failed. The AI drafts did not pass, so a person approves each one. For you, nothing is hidden from an examiner. | Point: Tested column. | Next: \"For your technical team, one page.\" | Ready: strain AUC gain 0.0069 vs 0.01 rule; grocery prices -0.57."},
     {"id": "slide10", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "One platform, end to end, for the technical team",
             ("BODY", 1): "Serverless throughout; deployed from one bundle"},
@@ -123,7 +124,7 @@ SLIDES = [
                ("Govern", "Unity Catalog: entitlements table, region row filter, masks, tags, lineage"),
                ("Intelligence", "Logistic regression per offer in MLflow and Unity Catalog; ai_query drafts; MLflow judges"),
                ("Serve and act", "Lakebase (Postgres) for decisions, a Genie space, and a Databricks App")],
-     "notes": N + "Purpose: the one-page view for the technical buyer. Talk track: four layers on one platform, deployed as code. Evidence: README how it works, BUILD_PLAN.md. Transition: how to prove it with your data. Likely question: why logistic regression? Reason codes for every customer, which fair-lending review expects."},
+     "notes": N + "Say: One platform: ingest, govern, model and serve, deployed from one bundle. For your team, there is one place to run and audit it. | Point: the four bands. | Next: \"How we would prove it with your data.\" | Ready: logistic regression for reason codes; serverless throughout."},
     {"id": "slide11", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "A bounded pilot proves it on real offers",
             ("BODY", 3): "Success: the bank half at or above 5% and above the vendor half (CI above 0), with no fair-lending flag",
@@ -131,10 +132,10 @@ SLIDES = [
             ("SUBTITLE", 1): "Phase 2: split test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
             ("SUBTITLE", 2): "What we need", ("BODY", 2): "Masked real feeds, a campaign operations owner, and a fair-lending reviewer"},
      "size": {"SUBTITLE": 22, "BODY": 17},
-     "notes": N + "Purpose: a low-risk next step with a clear pass mark. Talk track: phase 1 changes nothing for customers and shows the bank's scores next to the vendor's; phase 2 splits one campaign so the comparison is fair; the pass mark is written now, before the pilot. Evidence: EVAL_PROTOCOL.md approach. Transition: close. Likely question: how long? Two campaigns, so two quarters."},
+     "notes": N + "Say: Phase 1 scores your next campaign in shadow, with no change to who gets offers. Phase 2 splits one campaign so the comparison is fair. The pass mark is written now. For you, the risk is bounded to one campaign. | Point: the success line. | Next: \"To close.\" | Ready: two quarters; masked feeds; a campaign owner and a fair-lending reviewer."},
     {"id": "slide12", "master": "Databricks Theme: Light", "layout": "Content E - Power Statement 1",
      "ph": {("TITLE", 0): "Next quarter's Gold card targets can come from the bank's own data"},
-     "notes": N + "Purpose: close on the change and the decision. Talk track: the bank can see its best customers, choose its own targets, and prove the result; the ask is the two-phase pilot. Transition: questions. Likely question: what do you need from us this week? A campaign operations owner and a fair-lending reviewer for phase 1."},
+     "notes": N + "Say: Next quarter's targets can come from your own data. Will you approve phase 1? I'd like a 30-minute kickoff with your campaign operations owner and a fair-lending reviewer on Thursday, December 17. | Point: the statement. | Next: questions. | Ready: see the answer bank."},
 ]
 
 
@@ -160,6 +161,21 @@ def write_text_files():
 
 if a.text_only:
     write_text_files()
+    raise SystemExit(0)
+
+if a.update_notes:
+    pres = call("GET", f"https://slides.googleapis.com/v1/presentations/{a.update_notes}")
+    reqs = []
+    for sl in pres["slides"]:
+        sp = next(x for x in SLIDES if x["id"] == sl["objectId"])
+        nid = sl["slideProperties"]["notesPage"]["notesProperties"]["speakerNotesObjectId"]
+        shape = next((e for e in sl["slideProperties"]["notesPage"].get("pageElements", []) if e["objectId"] == nid), {})
+        if shape.get("shape", {}).get("text"):
+            reqs.append({"deleteText": {"objectId": nid, "textRange": {"type": "ALL"}}})
+        reqs.append({"insertText": {"objectId": nid, "text": sp["notes"]}})
+    batch(a.update_notes, reqs)
+    write_text_files()
+    print(json.dumps({"notes_updated": len(pres["slides"])}))
     raise SystemExit(0)
 
 # ------------------------------------------------------------------ build
