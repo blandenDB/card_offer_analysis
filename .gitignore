@@ -26,3 +26,6 @@ __pycache__/
 .venv/
 .DS_Store
 .ipynb_checkpoints/
+
+# Private rehearsal notes
+deck/roleplay-*
