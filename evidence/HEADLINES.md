@@ -36,3 +36,5 @@ Every number quoted in README.md, the deck and the role-play comes from this pag
 - Gold cards accepted: 2,084 (2022), 2,153 (2023), 2,288 (2024), 2,325 (2025); +8% on 2025 = 2,511 by year 3. [gold_campaign_summary; 09]
 - The bank's own numbers match the vendor's report: largest comparable gap in GLD-2026Q3 is 0.04 points. [08]
 - Food, grocery and restaurant spend was over 20% of US card volume in 2024. [USE_CASE.md S4, CFPB]
+- 19 campaigns × $200,000 = $3.8M spent since Q1 2022. [USE_CASE.md section 2]
+- FCRA: prescreened offers are firm offers with an opt-out notice, and the selection criteria are kept for 3 years. [USE_CASE.md S3]
