@@ -70,4 +70,4 @@ Offer fulfilment (the vendor keeps sending mail, email and mobile offers); credi
 
 ## Change notes
 - 2026-12-09: Data design set digital activity to quarterly rows and the vendor report to ~15 rows per campaign (both were assumptions).
-- 2026-12-10: Rewritten in the author's words. Volumes from the generated data (P01); board baseline from 2025 data (2,325, was ~2,400); grocery wording aligned with C3 (no claim); unsourced competitor launches removed.
+- 2026-12-10: Author's rewrite. Volumes from the generated data (P01); board baseline 2025 data (2,325, was ~2,400); grocery wording matches C3 (no claim); unsourced competitor launches removed.
