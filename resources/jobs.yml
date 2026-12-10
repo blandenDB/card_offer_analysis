@@ -36,11 +36,13 @@ resources:
 
     card_offer_release_holdback:
       name: card_offer_release_holdback
-      description: Copy one held-back period into the landing volume (simulates the quarterly files arriving).
+      description: Deliver one quarter into the landing volume (data files, then manifests, then a drop marker), then start the quarterly job.
       max_concurrent_runs: 1
       parameters:
         - name: period
           default: "2026Q2"
+        - name: source
+          default: "holdback"
       tasks:
         - task_key: release
           environment_key: default
@@ -53,6 +55,14 @@ resources:
               - ${var.schema}
               - --period
               - "{{job.parameters.period}}"
+              - --source
+              - "{{job.parameters.source}}"
+        - task_key: run_quarterly
+          description: The drop is complete (marker written last), so start the quarterly job. Replaces the file-arrival trigger, which needs file events on the catalog's storage.
+          depends_on:
+            - task_key: release
+          run_job_task:
+            job_id: ${resources.jobs.card_offer_quarterly.id}
       environments:
         - environment_key: default
           spec:

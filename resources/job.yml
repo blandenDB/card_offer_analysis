@@ -1,0 +1,99 @@
+resources:
+  jobs:
+    card_offer_quarterly:
+      name: card_offer_quarterly
+      description: >
+        The whole quarter, end to end: policies, pipeline (bronze, silver, gold, quarantine, reconciliation),
+        tags, model (guarded: one scored run), cohort roll-up, GenAI drafts and judges (skipped when current),
+        Lakebase serving and sync, approvals back to Unity Catalog with the next campaign's target list, grants.
+        Starts when a quarterly drop is complete: by the release job in this sandbox (file arrival on landing/_drops/ in production).
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      # Production trigger: file arrival on the drop-marker folder. PAUSED here because the FEVM storage
+      # behind c360_bank has no file-events permission (s3:GetBucketNotification). In this sandbox the
+      # release job starts this job (run_job_task) right after it writes the drop marker.
+      trigger:
+        pause_status: PAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/${var.schema}/landing/_drops/
+          min_time_between_triggers_seconds: 60
+      tasks:
+        - task_key: policies
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file: {path: ../src/governance/01_policies.sql}
+        - task_key: refresh_pipeline
+          depends_on: [{task_key: policies}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.card_offer_pipeline.id}
+        - task_key: tags
+          depends_on: [{task_key: refresh_pipeline}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file: {path: ../src/governance/02_tags.sql}
+        - task_key: train_score
+          depends_on: [{task_key: refresh_pipeline}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/train_score.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --seed, "${var.seed}"]
+        - task_key: cohort_scores
+          depends_on: [{task_key: train_score}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/cohort_scores.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+        - task_key: genai_drafts
+          depends_on: [{task_key: cohort_scores}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/genai.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --endpoint, "${var.llm_endpoint}", --prompt_version, "v2", --skip_if_current, "true"]
+        - task_key: evaluate_ai
+          depends_on: [{task_key: genai_drafts}]
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/evaluate_genai.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --judge_endpoint, "${var.judge_endpoint}", --iteration, "2", --skip_if_done, "true"]
+        - task_key: serving_tables
+          depends_on: [{task_key: evaluate_ai}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/01_serving_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+        - task_key: sync_operational
+          depends_on: [{task_key: serving_tables}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/02_synced_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --project, "${var.lakebase_project}"]
+        - task_key: app_tables
+          depends_on: [{task_key: sync_operational}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/03_app_tables.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --project, "${var.lakebase_project}", --app_sp, "${var.app_sp_client_id}"]
+        - task_key: approvals_to_uc
+          depends_on: [{task_key: app_tables}]
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/04_approvals_to_uc.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --project, "${var.lakebase_project}"]
+        - task_key: grants
+          depends_on: [{task_key: approvals_to_uc}, {task_key: tags}]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/governance/03_apply_grants.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+      environments:
+        - environment_key: default
+          spec: {environment_version: "3"}
+        - environment_key: ml
+          spec:
+            environment_version: "3"
+            dependencies: ["mlflow[databricks]>=3.4", scikit-learn]
+        - environment_key: serve
+          spec:
+            environment_version: "3"
+            dependencies: ["databricks-sdk>=0.175.0", "psycopg[binary]>=3.2"]

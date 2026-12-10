@@ -91,3 +91,12 @@ RETURN (
   SELECT coalesce(concat_ws(',', sort_array(collect_set(concat(e.persona, ':', e.allowed_region)))), '')
   FROM c360_bank.card_offer_analysis.entitlements e
   WHERE e.principal = current_user() OR is_member(e.principal) OR is_account_group_member(e.principal));
+
+-- ---------- Target list (campaign operations): opted-out customers never appear ----------
+CREATE OR REPLACE FUNCTION c360_bank.card_offer_analysis.f_target_list_filter(opted_out BOOLEAN, region STRING)
+RETURNS BOOLEAN
+COMMENT 'Row filter for next_campaign_target_list: never an opted-out customer, and only regions the caller is entitled to'
+RETURN NOT coalesce(opted_out, true) AND EXISTS (
+  SELECT 1 FROM c360_bank.card_offer_analysis.entitlements e
+  WHERE (e.principal = current_user() OR is_member(e.principal) OR is_account_group_member(e.principal))
+    AND (e.allowed_region = 'ALL' OR e.allowed_region = region));

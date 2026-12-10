@@ -30,6 +30,9 @@ variables:
   genie_space_id:
     description: Genie space "Gold Card Offers" (created by src/genie/build_space.py; see src/genie/space_meta.json)
     default: 01f1f4a6831012a8ab529a868dbdd263
+  app_sp_client_id:
+    description: Application ID of the app's service principal (Lakebase grants; an identifier, not a secret)
+    default: 9e1e46d5-44a6-4a82-86e3-be1b2315ff92
   seed:
     description: Fixed seed for the synthetic data generator
     default: "20261209"
