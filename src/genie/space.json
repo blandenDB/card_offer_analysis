@@ -1,0 +1,475 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "1302d1356da27ef776048afdf5972d9a",
+    "question": [
+     "Where does the vendor's report differ most from our own numbers?"
+    ]
+   },
+   {
+    "id": "7c6bba991c99125d9d108dc8f8252d4c",
+    "question": [
+     "Which cohorts are expected to clear 5% in the next campaign?"
+    ]
+   },
+   {
+    "id": "a7b3e346d44c029b60ab7a56054ef5ab",
+    "question": [
+     "Which cohorts cleared the 5% threshold in GLD-2026Q2?"
+    ]
+   },
+   {
+    "id": "b60b743837bc5e6b819689317b9950f6",
+    "question": [
+     "What was the overall acceptance rate in the latest campaign?"
+    ]
+   },
+   {
+    "id": "f19a24004a1031d7811a08ec59ad0cd3",
+    "question": [
+     "How has the Gas and Groceries acceptance rate changed since 2022?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "c360_bank.card_offer_analysis.gold_campaign_summary",
+    "column_configs": [
+     {
+      "column_name": "above_threshold",
+      "description": [
+       "accept_rate >= 5%"
+      ]
+     },
+     {
+      "column_name": "accept_rate",
+      "description": [
+       "accepts / offers as a fraction; show as percent"
+      ]
+     },
+     {
+      "column_name": "at_or_above_breakeven",
+      "description": [
+       "accept_rate >= 3%"
+      ]
+     },
+     {
+      "column_name": "offer_variant",
+      "description": [
+       "GAS_GROCERIES, TRAVEL_DINING, or ALL (both offers together)"
+      ]
+     }
+    ]
+   },
+   {
+    "identifier": "c360_bank.card_offer_analysis.gold_cohort_acceptance",
+    "column_configs": [
+     {
+      "column_name": "above_threshold",
+      "description": [
+       "accept_rate >= 5% (the acceptance threshold)"
+      ]
+     },
+     {
+      "column_name": "accept_rate",
+      "description": [
+       "accepts / offers as a fraction; show as percent"
+      ]
+     },
+     {
+      "column_name": "cohort_label",
+      "description": [
+       "geography / income / credit tier, in words"
+      ]
+     }
+    ]
+   },
+   {
+    "identifier": "c360_bank.card_offer_analysis.gold_vendor_vs_bank",
+    "column_configs": [
+     {
+      "column_name": "comparable",
+      "description": [
+       "false for Household Income (bands differ)"
+      ]
+     },
+     {
+      "column_name": "rate_gap_pts",
+      "description": [
+       "vendor rate minus bank rate, in percentage points"
+      ]
+     }
+    ]
+   },
+   {
+    "identifier": "c360_bank.card_offer_analysis.ml_cohort_scores",
+    "column_configs": [
+     {
+      "column_name": "eligible_customers",
+      "description": [
+       "customers eligible for the next campaign in this cohort"
+      ]
+     },
+     {
+      "column_name": "expected_rate",
+      "description": [
+       "model forecast of acceptance for the next campaign (fraction)"
+      ]
+     },
+     {
+      "column_name": "model_version",
+      "exclude": true
+     },
+     {
+      "column_name": "rank",
+      "exclude": true
+     },
+     {
+      "column_name": "reportable",
+      "description": [
+       "true if 200+ eligible customers and known geography; only these are shown"
+      ]
+     },
+     {
+      "column_name": "reportable_rank",
+      "description": [
+       "rank among reportable cohorts by expected_rate"
+      ]
+     },
+     {
+      "column_name": "top_drivers",
+      "description": [
+       "the 3 model components that lift this cohort most (points)"
+      ]
+     }
+    ]
+   },
+   {
+    "identifier": "c360_bank.card_offer_analysis.offer_detail",
+    "column_configs": [
+     {
+      "column_name": "age_at_drop",
+      "exclude": true
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "cbde2df6a7c89370edc449dc5705d30c",
+    "content": [
+     "PURPOSE: Answer questions from the Chief Data Officer and the EVP - Data Analytics of a regional bank about quarterly Gold credit card offer campaigns: acceptance by campaign, offer and customer cohort, the bank's results vs the vendor's report, and the cohorts expected to clear the threshold in the next campaign.\n",
+     "\n",
+     "DATA: Campaigns are quarterly, GLD-2022Q1 to GLD-2026Q3 (19 campaigns, about 20,000 offers each). The latest completed campaign is GLD-2026Q3. The next campaign is GLD-2026Q4 (forecast only, in ml_cohort_scores). Two offers: GAS_GROCERIES = Gold 3% cashback on gas and groceries; TRAVEL_DINING = Gold 5x points on travel and dining.\n",
+     "\n",
+     "DEFINITIONS:\n",
+     "- Acceptance rate = accepts / offers. Rates are stored as fractions (0.034); always show them as percent with one decimal (3.4%).\n",
+     "- For a group of campaigns or cohorts, compute sum(accepts) / sum(offers); never average the rates.\n",
+     "- 5% acceptance threshold: a cohort's rate in one campaign; at or above 5% means it clears the threshold.\n",
+     "- 3% breakeven: below 3% a campaign loses money.\n",
+     "- Board target: +8% new Gold cards by year 3 (total cards, not a rate).\n",
+     "- Cohort = geography type x income band x credit tier, for one offer. Income bands: LT50K = Lower Income (<$50K), 50K_100K = Middle Income, 100K_200K = Upper Middle Income, 200K_PLUS = Affluent. Credit tiers: SP = Super Prime (740+), PR = Prime (680-739), NP = Near Prime (620-679).\n",
+     "- Use named categories exactly: \"Suburban\" = geo_type 'Suburban' only; \"Middle Income\" = income_band '50K_100K' only. Only the phrase \"suburban middle class\" (or \"middle class suburbs\") means geo_type in (Suburban, Exurban) and income_band in (50K_100K, 100K_200K).\n",
+     "- Compute every rate from accepts and offers (sum(accepts) / sum(offers)) and round only the final percent; do not re-round the stored accept_rate.\n",
+     "\n",
+     "HOW TO ANSWER:\n",
+     "- Overall campaign results: gold_campaign_summary with offer_variant = 'ALL'; per offer: offer_variant = 'GAS_GROCERIES' or 'TRAVEL_DINING'. For any campaign-level answer, show offers, accepts and the acceptance rate together.\n",
+     "- Cohort questions: gold_cohort_acceptance. When ranking cohorts by rate, only include cohorts with at least 100 offers in that campaign, and break ties by more offers.\n",
+     "- Region, city, branch, channel or cash-flow questions: offer_detail (one row per offer; accepted = 1 if accepted).\n",
+     "- Vendor vs bank: gold_vendor_vs_bank; the Household Income dimension is not comparable (different bands).\n",
+     "- Next campaign (GLD-2026Q4): ml_cohort_scores, only rows with reportable = true (200+ eligible customers, known geography); expected_rate is a model forecast, say so.\n",
+     "\n",
+     "DO NOT ANSWER:\n",
+     "- Requests for customer names, emails, addresses, birth dates, exact ages, exact incomes or credit scores: they are not in this space; say the data is restricted.\n",
+     "- Do not recommend targeting or excluding customers by age; age_group is for fair-lending reporting only.\n",
+     "- Do not state why customers accepted as a fact; the data shows what happened, not why."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "0318573fa5a3ed2187f4b54ef953f3b8",
+    "question": [
+     "What was the acceptance rate by banking region in 2025?"
+    ],
+    "sql": [
+     "SELECT banking_region, round(100 * avg(accepted), 2) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2025 GROUP BY banking_region ORDER BY avg(accepted) DESC"
+    ]
+   },
+   {
+    "id": "259107c00bf173ef72940a1642a03fb3",
+    "question": [
+     "Which cohorts are forecast above 3% but below 5% for the next campaign?"
+    ],
+    "sql": [
+     "SELECT offer_variant, geo_type, income_band, credit_tier, eligible_customers, round(100 * expected_rate, 1) AS expected_rate_pct FROM c360_bank.card_offer_analysis.ml_cohort_scores WHERE campaign_cd = 'GLD-2026Q4' AND reportable AND expected_rate >= 0.03 AND expected_rate < 0.05 ORDER BY expected_rate DESC"
+    ]
+   },
+   {
+    "id": "5a7b975be0a5173e46332102d1774b5a",
+    "question": [
+     "Top 3 cohorts by acceptance rate in GLD-2025Q2"
+    ],
+    "sql": [
+     "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2025Q2' AND offers >= 100 ORDER BY accepts / offers DESC, offers DESC LIMIT 3"
+    ]
+   },
+   {
+    "id": "5d855fce424d2f7b6dcf0d4443ac5041",
+    "question": [
+     "What was the overall acceptance rate in GLD-2026Q1?"
+    ],
+    "sql": [
+     "SELECT offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q1' AND offer_variant = 'ALL'"
+    ]
+   },
+   {
+    "id": "98b14eb3a5acd83945f28cc14a6cc5fa",
+    "question": [
+     "What was the Travel and Dining acceptance rate in each year?"
+    ],
+    "sql": [
+     "SELECT campaign_year, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'TRAVEL_DINING' GROUP BY campaign_year ORDER BY campaign_year"
+    ]
+   }
+  ],
+  "join_specs": [
+   {
+    "id": "6caeba444797a281a0110e0c80ad5814",
+    "left": {
+     "identifier": "c360_bank.card_offer_analysis.offer_detail",
+     "alias": "o"
+    },
+    "right": {
+     "identifier": "c360_bank.card_offer_analysis.gold_cohort_acceptance",
+     "alias": "c"
+    },
+    "sql": [
+     "`o`.`campaign_cd` = `c`.`campaign_cd` AND `o`.`offer_variant` = `c`.`offer_variant` AND `o`.`geo_type` = `c`.`geo_type` AND `o`.`income_band` = `c`.`income_band` AND `o`.`credit_tier` = `c`.`credit_tier`",
+     "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+    ]
+   },
+   {
+    "id": "843eca7556234d9c90eae1fc0f1e2939",
+    "left": {
+     "identifier": "c360_bank.card_offer_analysis.gold_cohort_acceptance",
+     "alias": "c"
+    },
+    "right": {
+     "identifier": "c360_bank.card_offer_analysis.gold_campaign_summary",
+     "alias": "s"
+    },
+    "sql": [
+     "`c`.`campaign_cd` = `s`.`campaign_cd` AND `c`.`offer_variant` = `s`.`offer_variant`",
+     "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+    ]
+   }
+  ]
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "fbfba2e45c2045dc5cab22a5afe83d9d",
+    "question": [
+     "How has the Gas and Groceries acceptance rate changed by campaign since 2022?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT campaign_qtr, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'GAS_GROCERIES' ORDER BY campaign_qtr"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "edbab45572c72a5d9440b40bcc0500c0",
+    "question": [
+     "What was the overall Gold card acceptance rate in the latest campaign (GLD-2026Q3), and how many offers were accepted?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q3' AND offer_variant = 'ALL'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e324ad8ed03e3a7b3b98cf21cfdaadbb",
+    "question": [
+     "What share of 2025 offers went to Suburban and Exurban customers with Middle or Upper Middle income?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT round(100 * avg(CASE WHEN geo_type IN ('Suburban', 'Exurban') AND income_band IN ('50K_100K', '100K_200K') THEN 1 ELSE 0 END), 1) AS share_pct FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "d8708ecb9a1e7ba172c83d8360c57e7d",
+    "question": [
+     "Which banking region had the highest acceptance rate in 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT banking_region, round(100 * avg(accepted), 2) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY banking_region ORDER BY avg(accepted) DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b304337a7930c3a7050319dd77317dbd",
+    "question": [
+     "What was the acceptance rate by channel (mail, email, mobile) in 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT channel, round(100 * avg(accepted), 1) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY channel ORDER BY channel"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "9882d05cb24f7fd0d1cd0dcd1b86a8a1",
+    "question": [
+     "How many offers in GLD-2026Q3 have no checking cash-flow data?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT count(*) AS offers_without_cash_flow FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_qtr = '2026Q3' AND checking_net_flow_ratio IS NULL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7a6f150b83091ce20c89368641f9a137",
+    "question": [
+     "In 2026, which offer had the higher acceptance rate, Gas and Groceries or Travel and Dining?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT offer_variant, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_year = 2026 AND offer_variant <> 'ALL' GROUP BY offer_variant ORDER BY accept_rate_pct DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "75d99404a02e2bc993a6bac34c60d679",
+    "question": [
+     "In GLD-2026Q3, where did the vendor's reported rate differ most from the bank's own calculation?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT dimension, segment, vendor_rate_pct, bank_rate_pct, rate_gap_pts FROM c360_bank.card_offer_analysis.gold_vendor_vs_bank WHERE campaign_cd = 'GLD-2026Q3' AND comparable ORDER BY abs(rate_gap_pts) DESC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "528953727ef3a4e1c441c6078534c39b",
+    "question": [
+     "How many cohorts with at least 100 offers cleared the 5% acceptance threshold in each 2026 campaign?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT campaign_qtr, count(*) AS cohorts_above_5pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_year = 2026 AND offers >= 100 AND accept_rate >= 0.05 GROUP BY campaign_qtr ORDER BY campaign_qtr"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "3dfe563103ab11bec75bb5081e7a1dbe",
+    "question": [
+     "What were the top 5 cohorts by acceptance rate in GLD-2026Q2, among cohorts with at least 100 offers?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2026Q2' AND offers >= 100 ORDER BY accepts / offers DESC, offers DESC LIMIT 5"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "37cc8552b35560a7b91cd1f47df89cae",
+    "question": [
+     "Which cohorts are expected to clear 5% in GLD-2026Q4, and how many eligible customers do they cover?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT offer_variant, geo_type, income_band, credit_tier, eligible_customers, round(100 * expected_rate, 1) AS expected_rate_pct FROM c360_bank.card_offer_analysis.ml_cohort_scores WHERE campaign_cd = 'GLD-2026Q4' AND reportable AND above_threshold ORDER BY expected_rate DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2afd410e2e5b23dad6f18513b2f72d0d",
+    "question": [
+     "What is the average acceptance rate by quarter of the year (Q1 to Q4) across all campaigns?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT campaign_quarter, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' GROUP BY campaign_quarter ORDER BY campaign_quarter"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2283335d8d12b21001439091e74f5028",
+    "question": [
+     "For Suburban, Middle Income customers on Gas and Groceries, what was the acceptance rate in each Q2 campaign from 2022 to 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT campaign_year, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE geo_type = 'Suburban' AND income_band = '50K_100K' AND offer_variant = 'GAS_GROCERIES' AND campaign_quarter = 2 GROUP BY campaign_year ORDER BY campaign_year"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "14451daa5c7f813573b8a72a0e1cfd95",
+    "question": [
+     "Which campaigns had an overall acceptance rate at or above the 3% breakeven?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT campaign_qtr, round(100 * accepts / offers, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' AND accepts / offers >= 0.03 ORDER BY campaign_qtr"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
