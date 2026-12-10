@@ -49,8 +49,9 @@
    "id": 7,
    "protocol": true,
    "question": "Which banking region had the highest acceptance rate in 2026?",
-   "sql": "SELECT banking_region, round(100 * avg(accepted), 1) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY banking_region ORDER BY accept_rate_pct DESC",
-   "key": "top:banking_region,accept_rate_pct"
+   "sql": "SELECT banking_region, round(100 * avg(accepted), 2) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY banking_region ORDER BY avg(accepted) DESC",
+   "key": "top:banking_region",
+   "note": "2026-12-10, before the space existed: ranked on the unrounded rate (North Wake and Southwest Wake tie at one decimal); only the top region name is compared"
   },
   {
    "id": 8,
