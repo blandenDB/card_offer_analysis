@@ -83,3 +83,13 @@ All chosen as option A. Format: decision; alternative rejected; why.
 - **Decision:** four personas stored as rows in `entitlements`: P1 Executive (CDO, EVP; all regions; no contact or sensitive fields), P2 Regional analyst (one banking region; no contact or sensitive fields), P3 Fair-lending analyst (all regions; all fields), P4 Campaign operations (target list only; contact fields, no sensitive fields; opted-out customers removed). Regional analysts may read bank-wide aggregate gold tables. Executives do not see contact fields. Policies sit on two consumption tables (`customer_profile`, `offer_detail`) that nothing downstream reads.
 - **Options considered:** 3 or 4 personas; aggregates limited to region or bank-wide; contact fields for executives or not.
 - **Why:** [YOUR WORDS]
+
+## D27 (2026-12-10): Minimum cohort size for target profiles [REWRITE IN YOUR WORDS]
+- **Decision:** a cohort is shown, explained and proposed as a target profile only with at least 200 eligible customers (the same floor as C4) and a known geography. The model and its evaluation are unchanged. (100 was tried and set back to 200 the same day.)
+- **Options considered:** no minimum; 100; 200 (matches the C4 offer floor). In this data 100 and 200 select the same top 20.
+- **Why:** [YOUR WORDS]
+
+## D28 (2026-12-10): Lakebase operational design [REWRITE IN YOUR WORDS]
+- **Decision:** hybrid (as D19). Synced tables (read-only copies of gold) for cohort scores, campaign summary, cohort history and write-up drafts; native Postgres tables for the human-owned columns: target profile (status PROPOSED, APPROVED, REJECTED or ON_HOLD; owner; notes; due date) and quarterly write-up review (status DRAFT, APPROVED or CHANGES_REQUESTED; reviewer; edited text; notes); a change-history table written by a trigger. A job inserts only missing business keys, so refreshes never touch human columns. Only cohort-level data goes to Lakebase (Unity Catalog row filters and masks do not follow data into Postgres). **Due date = 14 days after the profile is first proposed.**
+- **Options considered:** hybrid vs one upserted table per record; due date 14 days before the campaign drop (2026-09-17 for Q4 2026, before the data's as-of date), 14 days after proposal, or blank.
+- **Why:** [YOUR WORDS]

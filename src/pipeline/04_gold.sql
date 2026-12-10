@@ -143,3 +143,58 @@ SELECT
        THEN 'Vendor income bands ($75K and $150K cut-offs) do not match bank bands ($50K, $100K, $200K)' END AS note
 FROM silver_vendor_cohort v
 LEFT JOIN bank b ON b.campaign_cd = v.campaign_cd AND b.dimension = v.dimension AND b.segment = v.segment;
+
+CREATE OR REFRESH MATERIALIZED VIEW gold_scoring_features (
+  CONSTRAINT scoring_features_before_campaign EXPECT (feature_asof_date < campaign_start) ON VIOLATION FAIL UPDATE
+)
+COMMENT 'One row per customer eligible for the NEXT campaign (the quarter after the latest balance snapshot): the same point-in-time features as gold_offer_features. Eligible: customer before the campaign, credit score 660+, not opted out, no Gold card yet.'
+AS WITH nxt AS (
+  SELECT max(quarter_end) AS feature_asof_date, date_add(max(quarter_end), 1) AS campaign_start FROM silver_deposit_quarter
+), price AS (
+  SELECT
+    avg(CASE WHEN p.month_start BETWEEN add_months(n.campaign_start, -4) AND add_months(n.campaign_start, -2) THEN p.cpi_value END)
+      / avg(CASE WHEN p.month_start BETWEEN add_months(n.campaign_start, -16) AND add_months(n.campaign_start, -14) THEN p.cpi_value END) - 1
+      AS grocery_index_yoy_pct
+  FROM silver_cpi_month p CROSS JOIN nxt n
+), has_gold AS (
+  SELECT DISTINCT o.customer_id FROM silver_offer o JOIN silver_response r ON r.offer_id = o.offer_id WHERE r.resp_status = 'ACCEPTED'
+), prior AS (
+  SELECT customer_id, count(*) AS prior_offers FROM silver_offer GROUP BY customer_id
+), nsf4 AS (
+  SELECT d.customer_id, sum(d.nsf_count) AS nsf_count_4q
+  FROM silver_deposit_quarter d CROSS JOIN nxt n
+  WHERE d.quarter_end BETWEEN last_day(add_months(n.campaign_start, -12)) AND n.feature_asof_date
+  GROUP BY d.customer_id
+)
+SELECT
+  concat('GLD-', year(n.campaign_start), 'Q', quarter(n.campaign_start)) AS campaign_cd,
+  n.campaign_start, year(n.campaign_start) AS campaign_year, quarter(n.campaign_start) AS campaign_quarter,
+  c.customer_id, coalesce(c.geo_type, 'Unknown') AS geo_type, coalesce(c.banking_region, 'Unknown') AS banking_region,
+  c.city, c.home_branch,
+  CASE WHEN c.household_income < 50000 THEN 'LT50K' WHEN c.household_income < 100000 THEN '50K_100K'
+       WHEN c.household_income < 200000 THEN '100K_200K' WHEN c.household_income IS NOT NULL THEN '200K_PLUS' END AS income_band,
+  CASE WHEN c.credit_score >= 740 THEN 'SP' WHEN c.credit_score >= 680 THEN 'PR' WHEN c.credit_score >= 620 THEN 'NP' ELSE 'SUB' END AS credit_tier,
+  CASE WHEN months_between(n.campaign_start, c.birth_date) / 12 < 30 THEN '18-29'
+       WHEN months_between(n.campaign_start, c.birth_date) / 12 < 45 THEN '30-44'
+       WHEN months_between(n.campaign_start, c.birth_date) / 12 < 60 THEN '45-59'
+       WHEN months_between(n.campaign_start, c.birth_date) / 12 < 75 THEN '60-74' ELSE '75+' END AS age_group,
+  round(datediff(n.campaign_start, c.customer_since) / 365.25, 2) AS tenure_years,
+  n.feature_asof_date,
+  d1.checking_balance, d1.checking_credits, d1.checking_net_flow,
+  CASE WHEN d1.checking_credits > 0 THEN round(d1.checking_net_flow / d1.checking_credits, 4) END AS checking_net_flow_ratio,
+  d1.savings_balance, d4.savings_balance AS savings_balance_3q_earlier,
+  CASE WHEN d4.savings_balance > 0 THEN round((d1.savings_balance - d4.savings_balance) / d4.savings_balance, 4) END AS savings_change_3q,
+  d1.nsf_count AS nsf_count_last_q, coalesce(f.nsf_count_4q, 0) AS nsf_count_4q,
+  g.customer_id IS NOT NULL AS digital_active, g.login_count, g.mobile_active,
+  coalesce(pr.prior_offers, 0) AS prior_offers,
+  round(px.grocery_index_yoy_pct, 4) AS grocery_index_yoy_pct
+FROM silver_customer c
+CROSS JOIN nxt n
+CROSS JOIN price px
+LEFT JOIN silver_deposit_quarter d1 ON d1.customer_id = c.customer_id AND d1.quarter_end = n.feature_asof_date
+LEFT JOIN silver_deposit_quarter d4 ON d4.customer_id = c.customer_id AND d4.quarter_end = last_day(add_months(n.campaign_start, -10))
+LEFT JOIN nsf4 f ON f.customer_id = c.customer_id
+LEFT JOIN silver_digital_quarter g ON g.customer_id = c.customer_id AND g.period_end = n.feature_asof_date
+LEFT JOIN prior pr ON pr.customer_id = c.customer_id
+LEFT ANTI JOIN has_gold hg ON hg.customer_id = c.customer_id
+WHERE c.customer_since < n.campaign_start AND c.credit_score >= 660 AND NOT c.marketing_opt_out;

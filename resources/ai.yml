@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    card_offer_ai:
+      name: card_offer_ai
+      description: Train, evaluate and batch-score the Gold offer propensity model; draft GenAI write-ups and cohort explanations; evaluate them.
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: train_score
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/train_score.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}", --seed, "${var.seed}"]
+        - task_key: cohort_scores
+          depends_on:
+            - task_key: train_score
+          environment_key: ml
+          spark_python_task:
+            python_file: ../src/ai/cohort_scores.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${var.schema}"]
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "3"
+            dependencies:
+              - "mlflow[databricks]>=3.4"
+              - scikit-learn
