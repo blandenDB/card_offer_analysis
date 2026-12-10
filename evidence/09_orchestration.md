@@ -2,7 +2,7 @@
 
 Collected 2026-12-10 16:45 UTC. One Lakeflow Job, `card_offer_quarterly` (`resources/job.yml`): 12 tasks with explicit dependencies, `max_concurrent_runs: 1`, queueing on. The model, GenAI drafting and judging tasks are guarded (one scored run; drafts and evaluations skipped when current), so reruns do not change evidence 04 and 05.
 
-**Trigger.** Production design: file arrival on `landing/_drops/` (each delivery writes data files, then manifests, then one marker file last). In this sandbox that trigger fails: the FEVM storage behind `c360_bank` has no file-events permission (`s3:GetBucketNotification` denied on the location's AWS role). The trigger is kept but PAUSED, and the release job `card_offer_release_holdback` starts the quarterly job (`run_job_task`) right after it writes the drop marker.
+**Trigger.** Production design: file arrival on `landing/_drops/` (each delivery writes data files, then manifests, then one marker file last). In this sandbox that trigger fails: the sandbox workspace's storage behind `c360_bank` has no file-events permission (`s3:GetBucketNotification` denied on the location's AWS role). The trigger is kept but PAUSED, and the release job `card_offer_release_holdback` starts the quarterly job (`run_job_task`) right after it writes the drop marker.
 
 ## Runs
 ```

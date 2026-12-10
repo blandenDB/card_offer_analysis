@@ -30,7 +30,7 @@ I am building my own FE Bar submission: a working prototype that solves **Gold C
 ## 4. Engineering conventions
 
 - **Workspace:** ask me for the workspace URL and CLI profile, then use `--profile <name>` on every CLI command.
-  - Confirmed: CLI profile **`febar`** (my FEVM workspace; the host comes from the profile, never commit it). Use `--profile febar` on every command.
+  - Confirmed: CLI profile **`febar`** (the sandbox workspace; the host comes from the profile, never commit it). Use `--profile febar` on every command.
   - Confirmed: GitHub repo owner **`blandenDB`** (public repo).
 - **Unity Catalog:** everything lives in `c360_bank.card_offer_analysis`. Raw files go in a UC volume under that schema.
 - **Deploy with a Declarative Automation Bundle:** `databricks.yml` with variables (catalog, schema, warehouse_id, model endpoints) and one target; `resources/*.yml` for pipelines, jobs and apps. Commands: `databricks bundle validate`, `databricks bundle deploy`, `databricks bundle run <resource>`.

@@ -10,7 +10,7 @@ resources:
       max_concurrent_runs: 1
       queue:
         enabled: true
-      # Production trigger: file arrival on the drop-marker folder. PAUSED here because the FEVM storage
+      # Production trigger: file arrival on the drop-marker folder. PAUSED here because the sandbox workspace's storage
       # behind c360_bank has no file-events permission (s3:GetBucketNotification). In this sandbox the
       # release job starts this job (run_job_task) right after it writes the drop marker.
       trigger:
