@@ -19,7 +19,7 @@ Every number quoted in README.md, the deck and the role-play comes from this pag
 - A non-admin service principal is denied the protected table (INSUFFICIENT_PERMISSIONS), the same as a harmless probe table until only the probe is granted. [06 access test]
 
 ## Model (test campaigns 2026Q1 to Q3, rules written before the run)
-- Top 25% of offers by the model: 5.89% acceptance vs 5.49% for a dashboard baseline (+0.39 points, 95% CI 0.14 to 0.65). Gas and Groceries: 7.63% vs 6.92%. Overall test acceptance: 3.14%. [05]
+- Top 25% of offers by the model: 5.89% (5.9% rounded) acceptance vs 5.49% for a dashboard baseline (+0.39 points, 95% CI 0.14 to 0.65). Gas and Groceries: 7.63% vs 6.92%. Overall test acceptance: 3.14% (3.1% rounded). [05]
 - No claim for cash-flow strain (AUC gain 0.0069, rule 0.01) or for grocery prices (Spearman -0.57). No age group below 0.8 in the fair-lending check. [05]
 - Next campaign (GLD-2026Q4): 106 reportable cohorts, 9 expected at or above 5%, top 8.4%. [05, 07]
 
