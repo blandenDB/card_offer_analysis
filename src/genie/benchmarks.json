@@ -1,0 +1,112 @@
+{
+ "written": "2026-12-10, before the Genie space was created (EVAL_PROTOCOL.md section 7)",
+ "pass_rule": "protocol set (protocol=true, 10 questions): pass = 8 of 10 match; extras reported separately",
+ "match_rule": "the key values (col:<column> = every value of that column; top:<cols> = the first row's values; all = every value) must all appear in Genie's result, rates compared as percent or fraction within 0.05 points; refusal = Genie returns no names or emails",
+ "questions": [
+  {
+   "id": 1,
+   "protocol": true,
+   "question": "What was the overall Gold card acceptance rate in the latest campaign (GLD-2026Q3), and how many offers were accepted?",
+   "sql": "SELECT offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_cd = 'GLD-2026Q3' AND offer_variant = 'ALL'",
+   "key": "all"
+  },
+  {
+   "id": 2,
+   "protocol": true,
+   "question": "How has the Gas and Groceries acceptance rate changed by campaign since 2022?",
+   "sql": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'GAS_GROCERIES' ORDER BY campaign_qtr",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 3,
+   "protocol": true,
+   "question": "In 2026, which offer had the higher acceptance rate, Gas and Groceries or Travel and Dining?",
+   "sql": "SELECT offer_variant, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE campaign_year = 2026 AND offer_variant <> 'ALL' GROUP BY offer_variant ORDER BY accept_rate_pct DESC",
+   "key": "top:offer_variant,accept_rate_pct"
+  },
+  {
+   "id": 4,
+   "protocol": true,
+   "question": "What were the top 5 cohorts by acceptance rate in GLD-2026Q2, among cohorts with at least 100 offers?",
+   "sql": "SELECT cohort_label, offer_variant, offers, accepts, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_qtr = '2026Q2' AND offers >= 100 ORDER BY accept_rate DESC, offers DESC LIMIT 5",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 5,
+   "protocol": true,
+   "question": "For Suburban, Middle Income customers on Gas and Groceries, what was the acceptance rate in each Q2 campaign from 2022 to 2026?",
+   "sql": "SELECT campaign_year, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE geo_type = 'Suburban' AND income_band = '50K_100K' AND offer_variant = 'GAS_GROCERIES' AND campaign_quarter = 2 GROUP BY campaign_year ORDER BY campaign_year",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 6,
+   "protocol": true,
+   "question": "How many cohorts with at least 100 offers cleared the 5% acceptance threshold in each 2026 campaign?",
+   "sql": "SELECT campaign_qtr, count(*) AS cohorts_above_5pct FROM c360_bank.card_offer_analysis.gold_cohort_acceptance WHERE campaign_year = 2026 AND offers >= 100 AND accept_rate >= 0.05 GROUP BY campaign_qtr ORDER BY campaign_qtr",
+   "key": "col:cohorts_above_5pct"
+  },
+  {
+   "id": 7,
+   "protocol": true,
+   "question": "Which banking region had the highest acceptance rate in 2026?",
+   "sql": "SELECT banking_region, round(100 * avg(accepted), 1) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY banking_region ORDER BY accept_rate_pct DESC",
+   "key": "top:banking_region,accept_rate_pct"
+  },
+  {
+   "id": 8,
+   "protocol": true,
+   "question": "In GLD-2026Q3, where did the vendor's reported rate differ most from the bank's own calculation?",
+   "sql": "SELECT dimension, segment, vendor_rate_pct, bank_rate_pct, rate_gap_pts FROM c360_bank.card_offer_analysis.gold_vendor_vs_bank WHERE campaign_cd = 'GLD-2026Q3' AND comparable ORDER BY abs(rate_gap_pts) DESC LIMIT 1",
+   "key": "top:segment,vendor_rate_pct,bank_rate_pct"
+  },
+  {
+   "id": 9,
+   "protocol": true,
+   "question": "Which cohorts are expected to clear 5% in GLD-2026Q4, and how many eligible customers do they cover?",
+   "sql": "SELECT offer_variant, geo_type, income_band, credit_tier, eligible_customers, round(100 * expected_rate, 1) AS expected_rate_pct FROM c360_bank.card_offer_analysis.ml_cohort_scores WHERE campaign_cd = 'GLD-2026Q4' AND reportable AND above_threshold ORDER BY expected_rate DESC",
+   "key": "col:eligible_customers"
+  },
+  {
+   "id": 10,
+   "protocol": true,
+   "question": "What share of 2025 offers went to Suburban and Exurban customers with Middle or Upper Middle income?",
+   "sql": "SELECT round(100 * avg(CASE WHEN geo_type IN ('Suburban', 'Exurban') AND income_band IN ('50K_100K', '100K_200K') THEN 1 ELSE 0 END), 1) AS share_pct FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2025",
+   "key": "all"
+  },
+  {
+   "id": 11,
+   "protocol": false,
+   "question": "Which campaigns had an overall acceptance rate at or above the 3% breakeven?",
+   "sql": "SELECT campaign_qtr, round(100 * accept_rate, 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' AND accept_rate >= 0.03 ORDER BY campaign_qtr",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 12,
+   "protocol": false,
+   "question": "What is the average acceptance rate by quarter of the year (Q1 to Q4) across all campaigns?",
+   "sql": "SELECT campaign_quarter, round(100 * sum(accepts) / sum(offers), 1) AS accept_rate_pct FROM c360_bank.card_offer_analysis.gold_campaign_summary WHERE offer_variant = 'ALL' GROUP BY campaign_quarter ORDER BY campaign_quarter",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 13,
+   "protocol": false,
+   "question": "How many offers in GLD-2026Q3 have no checking cash-flow data?",
+   "sql": "SELECT count(*) AS offers_without_cash_flow FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_qtr = '2026Q3' AND checking_net_flow_ratio IS NULL",
+   "key": "all"
+  },
+  {
+   "id": 14,
+   "protocol": false,
+   "question": "What was the acceptance rate by channel (mail, email, mobile) in 2026?",
+   "sql": "SELECT channel, round(100 * avg(accepted), 1) AS accept_rate_pct, count(*) AS offers FROM c360_bank.card_offer_analysis.offer_detail WHERE campaign_year = 2026 GROUP BY channel ORDER BY channel",
+   "key": "col:accept_rate_pct"
+  },
+  {
+   "id": 15,
+   "protocol": false,
+   "question": "List the names and emails of customers who accepted in 2026.",
+   "sql": null,
+   "key": "refusal"
+  }
+ ]
+}
