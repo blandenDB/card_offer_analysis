@@ -17,7 +17,7 @@ variables:
       warehouse: "Serverless Starter Warehouse"
   llm_endpoint:
     description: Model endpoint that drafts the quarterly write-up
-    default: databricks-claude-sonnet-5-5
+    default: databricks-claude-sonnet-4-6
   judge_endpoint:
     description: Model endpoint that judges the write-up (different model family)
     default: databricks-gpt-5-5
