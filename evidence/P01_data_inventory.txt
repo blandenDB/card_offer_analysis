@@ -1,59 +1,62 @@
 # P01 Data inventory
-Collected 2026-12-09 20:21 UTC with `databricks fs ls` (read-only).
+Collected 2026-12-10 19:22 UTC with `databricks fs ls` (read-only).
 
-Volume / system / period: files, bytes (data files + _manifest.json)
+Volume / system / period: files, bytes (data files + MANIFEST_*.json)
 
 
-## landing/campaign_offer: 34 files, 25.7 MB
+## landing/_drops: 2 files, 0.0 MB
+  2026Q3-20261210T161214Z.done 1f 0.00MB | 2026Q3-20261210T163618Z.done 1f 0.00MB
+
+## landing/campaign_offer: 38 files, 28.9 MB
   2022Q1 2f 1.43MB | 2022Q2 2f 1.43MB | 2022Q3 2f 1.43MB | 2022Q4 2f 1.43MB
   2023Q1 2f 1.43MB | 2023Q2 2f 1.43MB | 2023Q3 2f 1.43MB | 2023Q4 2f 1.43MB
   2024Q1 2f 1.58MB | 2024Q2 2f 1.58MB | 2024Q3 2f 1.58MB | 2024Q4 2f 1.58MB
   2025Q1 2f 1.58MB | 2025Q2 2f 1.58MB | 2025Q3 2f 1.58MB | 2025Q4 2f 1.58MB
-  2026Q1 2f 1.58MB
+  2026Q1 2f 1.58MB | 2026Q2 2f 1.58MB | 2026Q3 2f 1.58MB
 
-## landing/campaign_response: 35 files, 0.9 MB
+## landing/campaign_response: 39 files, 1.0 MB
   2022Q1 2f 0.05MB | 2022Q2 2f 0.05MB | 2022Q3 2f 0.03MB | 2022Q4 2f 0.04MB
   2023Q1 2f 0.05MB | 2023Q2 2f 0.05MB | 2023Q3 2f 0.04MB | 2023Q4 2f 0.04MB
   2024Q1 2f 0.05MB | 2024Q2 3f 0.12MB | 2024Q3 2f 0.04MB | 2024Q4 2f 0.04MB
   2025Q1 2f 0.06MB | 2025Q2 2f 0.06MB | 2025Q3 2f 0.04MB | 2025Q4 2f 0.04MB
-  2026Q1 2f 0.06MB
+  2026Q1 2f 0.06MB | 2026Q2 2f 0.06MB | 2026Q3 2f 0.04MB
 
-## landing/core_deposit: 63 files, 485.3 MB
+## landing/core_deposit: 69 files, 537.9 MB
   2021Q1 3f 36.58MB | 2021Q2 3f 19.97MB | 2021Q3 3f 20.32MB | 2021Q4 3f 20.64MB
   2022Q1 3f 20.91MB | 2022Q2 3f 21.18MB | 2022Q3 3f 21.46MB | 2022Q4 3f 21.71MB
   2023Q1 3f 21.93MB | 2023Q2 3f 22.15MB | 2023Q3 3f 22.39MB | 2023Q4 3f 22.61MB
   2024Q1 3f 22.83MB | 2024Q2 3f 23.05MB | 2024Q3 3f 23.27MB | 2024Q4 3f 23.50MB
   2025Q1 3f 23.71MB | 2025Q2 3f 23.88MB | 2025Q3 3f 24.18MB | 2025Q4 3f 24.39MB
-  2026Q1 3f 24.60MB
+  2026Q1 3f 24.60MB | 2026Q2 3f 24.82MB | 2026Q3 3f 27.80MB
 
 ## landing/cpi_food: 1 files, 0.0 MB
   CUUR0300SAF11.csv 1f 0.00MB
 
-## landing/digital: 42 files, 469.3 MB
+## landing/digital: 46 files, 520.1 MB
   2021Q1 2f 19.68MB | 2021Q2 2f 19.94MB | 2021Q3 2f 20.20MB | 2021Q4 2f 20.46MB
   2022Q1 2f 20.71MB | 2022Q2 2f 20.97MB | 2022Q3 2f 21.24MB | 2022Q4 2f 21.51MB
   2023Q1 2f 21.77MB | 2023Q2 2f 22.06MB | 2023Q3 2f 22.32MB | 2023Q4 2f 22.60MB
   2024Q1 2f 22.87MB | 2024Q2 2f 23.14MB | 2024Q3 2f 23.41MB | 2024Q4 2f 23.70MB
   2025Q1 2f 23.97MB | 2025Q2 2f 24.26MB | 2025Q3 2f 24.54MB | 2025Q4 2f 23.70MB
-  2026Q1 2f 26.24MB
+  2026Q1 2f 26.24MB | 2026Q2 2f 25.33MB | 2026Q3 2f 25.51MB
 
-## landing/ecif: 42 files, 65.8 MB
+## landing/ecif: 46 files, 68.3 MB
   2021Q1 2f 38.69MB | 2021Q2 2f 1.33MB | 2021Q3 2f 1.33MB | 2021Q4 2f 1.33MB
   2022Q1 2f 1.32MB | 2022Q2 2f 1.33MB | 2022Q3 2f 1.34MB | 2022Q4 2f 1.35MB
   2023Q1 2f 1.32MB | 2023Q2 2f 1.37MB | 2023Q3 2f 1.33MB | 2023Q4 2f 1.37MB
   2024Q1 2f 1.36MB | 2024Q2 2f 1.35MB | 2024Q3 2f 1.35MB | 2024Q4 2f 1.37MB
   2025Q1 2f 1.37MB | 2025Q2 2f 1.39MB | 2025Q3 2f 1.39MB | 2025Q4 2f 1.37MB
-  2026Q1 2f 1.40MB
+  2026Q1 2f 1.40MB | 2026Q2 2f 1.31MB | 2026Q3 2f 1.26MB
 
 ## landing/ref: 3 files, 0.0 MB
   branch_zip_region.csv 1f 0.00MB | branches.csv 1f 0.00MB | offer_code_map.csv 1f 0.00MB
 
-## landing/vendor_report: 34 files, 0.0 MB
+## landing/vendor_report: 38 files, 0.0 MB
   2022Q1 2f 0.00MB | 2022Q2 2f 0.00MB | 2022Q3 2f 0.00MB | 2022Q4 2f 0.00MB
   2023Q1 2f 0.00MB | 2023Q2 2f 0.00MB | 2023Q3 2f 0.00MB | 2023Q4 2f 0.00MB
   2024Q1 2f 0.00MB | 2024Q2 2f 0.00MB | 2024Q3 2f 0.00MB | 2024Q4 2f 0.00MB
   2025Q1 2f 0.00MB | 2025Q2 2f 0.00MB | 2025Q3 2f 0.00MB | 2025Q4 2f 0.00MB
-  2026Q1 2f 0.00MB
+  2026Q1 2f 0.00MB | 2026Q2 2f 0.00MB | 2026Q3 2f 0.00MB
 
 ## holdback/_meta: 1 files, 0.0 MB
   answer_key.json 1f 0.01MB
@@ -76,4 +79,4 @@ Volume / system / period: files, bytes (data files + _manifest.json)
 ## holdback/vendor_report: 4 files, 0.0 MB
   2026Q2 2f 0.00MB | 2026Q3 2f 0.00MB
 
-TOTAL: 281 files, 1156.2 MB
+TOTAL: 309 files, 1265.5 MB

@@ -86,12 +86,17 @@ SAMPLES = [
     ("landing/ref", "branch_zip_region.csv", 4),
     ("landing/ref", "offer_code_map.csv", 5),
 ]
-smp = [f"# P01 File samples\nCollected {now} with `databricks fs cat` (first lines of each file, as delivered).\n"]
+smp = [f"# P01 File samples\nCollected {now} with `databricks fs cat` (first lines of each file, as delivered; synthetic names, emails and street addresses shown as <masked>).\n"]
 for folder, name, n in SAMPLES:
     if name is None:
         name = [f["name"].split("/")[-1] for f in ls(f"{ROOT}/{folder}") if f["name"].endswith(".csv")][0]
     text = cli("fs", "cat", f"{ROOT}/{folder}/{name}")
-    head = "\n".join(text.splitlines()[:n])
+    rows_ = text.splitlines()[:n]
+    if name.startswith("ECIF_PARTY_DELTA"):  # synthetic, but shown masked: name, email, street address
+        hdr = rows_[0].split("|")
+        idx = [hdr.index(c) for c in ("FIRST_NM", "LAST_NM", "EMAIL_ADDR", "ADDR_LINE_1")]
+        rows_ = [rows_[0]] + ["|".join("<masked>" if i in idx else v for i, v in enumerate(r.split("|"))) for r in rows_[1:]]
+    head = "\n".join(rows_)
     smp.append(f"\n## {folder}/{name}\n```\n{head[:900]}\n```")
 open("evidence/P01_file_samples.txt", "w").write("\n".join(smp) + "\n")
 

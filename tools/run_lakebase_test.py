@@ -6,13 +6,14 @@
 4. Show the edit survived, the synced (machine-owned) side was refreshed, and one history row per change.
 5. Show the database rejects a status outside the allowed values.
 Connects with a short-lived OAuth database credential (sslmode=require). No host name, token
-or email is written to the evidence. Run with a Python that has databricks-sdk and psycopg.
+or email is written to the evidence. Run with a Python that has tools/requirements.txt installed.
 
 Usage: python tools/run_lakebase_test.py --profile febar
 """
 
 import argparse
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 
@@ -82,7 +83,7 @@ with connect() as conn, conn.cursor() as cur:
     cur.execute(edit, (key,))
     out.append("## Edit-survives-refresh test\n1. Edit by hand:\n```sql\n" + edit.replace("%s", f"'{key}'") + "\n```")
 
-r = subprocess.run(["/tmp/run_tasks.sh", "card_offer_serve", '["serving_tables","synced_tables","app_tables"]'], capture_output=True, text=True)
+r = subprocess.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_tasks.sh"), "card_offer_serve", '["serving_tables","synced_tables","app_tables"]'], capture_output=True, text=True)
 status_line = [l for l in r.stdout.splitlines() if l.startswith("run ")]
 app_line = [l for l in r.stdout.splitlines() if l.startswith("app_tables")]
 out.append(f"2. Rerun the full refresh (job `card_offer_serve`: serving tables, snapshot sync, insert missing keys): "

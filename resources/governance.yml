@@ -2,7 +2,7 @@ resources:
   jobs:
     card_offer_governance:
       name: card_offer_governance
-      description: Entitlements and policy functions, pipeline refresh (consumption tables attach the policies), then tags, then grants generated from the entitlements table.
+      description: Component job (runs one stage on its own); the final run uses card_offer_quarterly. Entitlements and policy functions, pipeline refresh (consumption tables attach the policies), then tags, then grants generated from the entitlements table.
       max_concurrent_runs: 1
       tasks:
         - task_key: policies

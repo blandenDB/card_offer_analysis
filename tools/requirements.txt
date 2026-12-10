@@ -1,0 +1,7 @@
+# Local Python for the evidence and test scripts in tools/ (the Databricks CLI must also be installed)
+databricks-sdk>=0.175.0
+databricks-sql-connector>=3.4
+psycopg[binary]>=3.2
+requests
+pandas
+numpy

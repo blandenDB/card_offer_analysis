@@ -6,7 +6,7 @@
 3. The approval rule (app-enforced) and a write through the record screen's update function,
    checked in Lakebase and in the history.
 4. One Genie question through the app's Genie function.
-No token, host or email is written. Run with a Python that has the app's requirements:
+No token, host or email is written. Run with a Python that has tools/requirements.txt installed:
     python tools/run_app_test.py --profile febar
 """
 

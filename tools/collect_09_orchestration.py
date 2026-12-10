@@ -1,7 +1,7 @@
 """evidence/09_orchestration.md: quarterly job runs (IDs, trigger, task states, durations, exit
 values from the Jobs API), the rerun comparison, and the cross-check of numbers across gold
 (Unity Catalog), Lakebase, Genie and the app's data layer after the runs.
-Usage: /tmp/genvenv/bin/python tools/collect_09_orchestration.py --profile febar --runs id1,id2,... --release_run id
+Usage: python tools/collect_09_orchestration.py --profile febar --runs id1,id2,... --release_run id
 """
 
 import argparse

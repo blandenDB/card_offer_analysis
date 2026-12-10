@@ -35,3 +35,4 @@ Every number quoted in README.md, the deck and the role-play comes from this pag
 - Analyst time: 5 analysts, up to 3 weeks a quarter, two thirds less at $3,000 per analyst-week = $120K a year. [USE_CASE.md]
 - Gold cards accepted: 2,084 (2022), 2,153 (2023), 2,288 (2024), 2,325 (2025); +8% on 2025 = 2,511 by year 3. [gold_campaign_summary; 09]
 - The bank's own numbers match the vendor's report: largest comparable gap in GLD-2026Q3 is 0.04 points. [08]
+- Food, grocery and restaurant spend was over 20% of US card volume in 2024. [USE_CASE.md S4, CFPB]

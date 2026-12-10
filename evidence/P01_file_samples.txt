@@ -1,13 +1,13 @@
 # P01 File samples
-Collected 2026-12-09 20:21 UTC with `databricks fs cat` (first lines of each file, as delivered).
+Collected 2026-12-10 19:22 UTC with `databricks fs cat` (first lines of each file, as delivered; synthetic names, emails and street addresses shown as <masked>).
 
 
 ## landing/ecif/2026Q1/ECIF_PARTY_DELTA_20260331.csv
 ```
 PARTY_ID|PARTY_TYPE_CD|FIRST_NM|LAST_NM|BIRTH_DT|EMAIL_ADDR|ADDR_LINE_1|CITY_NM|STATE_CD|POSTAL_CD|HH_INCOME_AMT|CREDIT_SCORE|MKTG_OPT_OUT_IND|CUST_SINCE_DT|HOME_BR_NBR|REC_UPDT_TS|SRC_SYS_CD
-100589866|IND|Anna|Mills|2007-12-19|anna.mills85@example.net|209 Dogwood Trail Ln|Raleigh|NC|27609|42000.00|655|N|2026-01-17|103|2026-03-07 02:26:23|ECIF
-100729778|IND|Robert|Lopez|2008-02-27|robert.lopez943@inbox.example.net|9740 Fieldcrest Way|Clayton|NC|27520|41000.00|633|N|2026-03-28|116|2026-03-21 12:29:33|ECIF
-100115718|IND|Donna|Schmidt|2008-01-05|donna.schmidt95@mail.example.com|4951 Sweetgum Path Way|Durham|NC|27713|54000.00|740|N|2026-02-03|106|2026-03-10 19:59:28|ECIF
+100589866|IND|<masked>|<masked>|2007-12-19|<masked>|<masked>|Raleigh|NC|27609|42000.00|655|N|2026-01-17|103|2026-03-07 02:26:23|ECIF
+100729778|IND|<masked>|<masked>|2008-02-27|<masked>|<masked>|Clayton|NC|27520|41000.00|633|N|2026-03-28|116|2026-03-21 12:29:33|ECIF
+100115718|IND|<masked>|<masked>|2008-01-05|<masked>|<masked>|Durham|NC|27713|54000.00|740|N|2026-02-03|106|2026-03-10 19:59:28|ECIF
 ```
 
 ## landing/core_deposit/2026Q1/DEP_ACCT_20260331.csv
@@ -26,7 +26,7 @@ ACCT_NBR,SNAP_DT,LEDGER_BAL,AVG_BAL_QTD,TOT_CR_AMT_QTD,TOT_DR_AMT_QTD,NSF_CNT_QT
 4003835288,2026-03-31,33945.07,36646.67,759.31,5732.69,0
 ```
 
-## landing/core_deposit/2025Q2/_manifest.json
+## landing/core_deposit/2025Q2/MANIFEST_CORE_DEPOSIT_2025Q2.json
 ```
 {
   "source_system": "CORE_DEPOSIT",
@@ -76,7 +76,7 @@ R202610000002,OF-26Q1-009313,2026-01-06,ACCEPTED,GC0000009311
 R202610000003,OF-26Q1-018506,2026-01-06,ACCEPTED,GC0000009568
 ```
 
-## landing/campaign_response/2024Q2/_manifest.json
+## landing/campaign_response/2024Q2/MANIFEST_CAMPAIGN_TOOL_2024Q2.json
 ```
 {
   "source_system": "CAMPAIGN_TOOL",

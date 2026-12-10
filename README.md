@@ -10,7 +10,7 @@ Arkterus Bank (fictional), a regional bank in North Carolina, Banking. Executive
 - **Campaign profitability and acceptance margins:** offer acceptance rates hover near the 3% breakeven baseline (dropping to 2.5% in the latest campaign), resulting in minimal to non-existent campaign profitability.
 - **Targeting disconnect and segment signals:** the bank's own data shows a critical disconnect in target allocation: response rates among suburban middle-class households for the "Gas and Groceries" offer surged from 7.5% (Q2 2022) to 21.5% (Q2 2026), yet the vendor allocates only 7% of total campaign offers to this segment.
 - **Strategic objectives and compliance mandates:** the board has established a strategic target of +8% new Gold card growth by year 3. Additionally, all prescreened credit offers must maintain full explainability to satisfy regulatory compliance standards (fair lending and FCRA).
-- **Competitive threat:** aggressive market competitors are actively launching targeted grocery and gas reward card offerings aimed directly at these same high-value household segments.
+- **Competitive landscape:** food, grocery and restaurant spend accounted for over 20% of US card volume in 2024 (CFPB; USE_CASE.md S4).
 
 ## What it delivers
 | Outcome for the bank | How it shows up | Proof |
@@ -19,8 +19,8 @@ Arkterus Bank (fictional), a regional bank in North Carolina, Banking. Executive
 | Each person sees only what they may | Regional analyst sees 85,998 of 300,000 customers; personal fields masked; non-admin denied | [06](evidence/06_governance.md), [access test](evidence/06_governance_access_test.md) |
 | Bank-owned targeting that beats a dashboard | Model top 25%: 5.89% vs 5.49% baseline (CI +0.14 to +0.65 pts) | [05](evidence/05_ai_evaluation.md) |
 | Cohorts worth targeting next quarter | 9 of 106 cohorts expected at or above 5% for Q4 2026, with reasons | [05](evidence/05_ai_evaluation.md), [07](evidence/07_lakebase.md) |
-| Decisions recorded, not emailed | Approve or hold in the app; every change logged in Lakebase | [07](evidence/07_lakebase.md), [10](evidence/10_app.md) |
-| Questions answered in plain English | Genie: 10 of 10 benchmark questions correct | [08](evidence/08_genie.md) |
+| Decisions recorded, not emailed | Approve or hold in the app; every change logged | [07](evidence/07_lakebase.md), [10](evidence/10_app.md) |
+| Questions in plain English | Genie: 10 of 10 benchmarks correct | [08](evidence/08_genie.md) |
 | The next campaign's list | 20,000 customers from 2 approved cohorts, none opted out | [09](evidence/09_orchestration.md) |
 
 ## Value (Card Acceptance above the 5% threshold per quarterly campaign)
@@ -32,7 +32,7 @@ Arkterus Bank (fictional), a regional bank in North Carolina, Banking. Executive
 | Buy vs build | Bank and vendor rates differ by at most 0.04 points | Qualitative | The vendor fee is not split out; no saving claimed |
 
 ## How it works
-Quarterly files land in a Unity Catalog volume; a Lakeflow pipeline cleans, quarantines and reconciles them into gold; one entitlements table governs every tool; a model per offer scores customers and GenAI drafts write-ups; Lakebase holds decisions; Genie and an app serve the CDO and the EVP; one job runs the quarter.
+Quarterly files land in a volume; Lakeflow cleans and reconciles them into gold; one entitlements table governs every tool; a model scores customers and GenAI drafts write-ups; Lakebase holds decisions; Genie and an app serve the CDO and the EVP.
 
 | Stage | What it does | Files |
 |---|---|---|
@@ -74,3 +74,5 @@ With a CLI profile for your workspace (`--profile <name>` on every command):
 3. `databricks bundle run card_offer_governance`
 4. `databricks bundle run card_offer_release_holdback --params period=2026Q2` (then `2026Q3`); each starts `card_offer_quarterly`
 5. `python src/genie/build_space.py --profile <name>`; `databricks bundle run card_offer_app`
+
+In a new workspace, first set `genie_space_id`, `app_sp_client_id` and `sp_card_analyst` in `databricks.yml`. Tools: `tools/requirements.txt`.

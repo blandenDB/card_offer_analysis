@@ -2,7 +2,7 @@ resources:
   jobs:
     card_offer_serve:
       name: card_offer_serve
-      description: Build cohort-level serving tables, sync them to Lakebase (snapshot), and keep the native human-owned tables (insert missing keys only).
+      description: Component job (runs one stage on its own); the final run uses card_offer_quarterly. Build cohort-level serving tables, sync them to Lakebase (snapshot), and keep the native human-owned tables (insert missing keys only).
       max_concurrent_runs: 1
       parameters:
         - name: app_sp

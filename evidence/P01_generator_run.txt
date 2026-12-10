@@ -1,14 +1,14 @@
 # P01 Generator run
-Collected 2026-12-09 20:21 UTC. Job `card_offer_seed`, run 363601523525926: SUCCESS (TERMINATED)
+Collected 2026-12-10 19:22 UTC. Job `card_offer_seed`, run 212668220909906: SUCCESS (TERMINATED)
 
 
-## Task generate: SUCCESS, 176s
+## Task generate: SUCCESS, 163s
 files written: 281; rows by system: {"ecif": 418973, "core_deposit": 9547676, "campaign_offer": 380000, "campaign_response": 15570}
 ecif: {"rows_total": 418973, "persons": 300000, "missing_income_rows": 16816, "missing_credit_rows": 6330}
 core_deposit: {"accounts": 475992, "balance_rows_total": 9058153}
 digital: {"rows_total": 4170581}
 
-## Task verify_answer_key: SUCCESS, 103s
+## Task verify_answer_key: SUCCESS, 99s
 all_match: True; checks passed 26 of 26
   OK  a_duplicate_parties: expected 8973 | from files 8973
   OK  ecif_rows_total: expected 418973 | from files 418973
