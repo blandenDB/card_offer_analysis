@@ -16,7 +16,7 @@ Arkterus Bank (fictional), a regional bank in North Carolina, Banking. Executive
 | Outcome for the bank | How it shows up | Proof |
 |---|---|---|
 | One trusted, reconciled view of six sources | 22 quality rules; 149 files reconciled, 1 planted break caught; 8,973 duplicate customers merged | [01](evidence/01_pipeline_run.md) |
-| Each person sees only what they may | Regional analyst sees 85,998 of 300,000 customers; personal fields masked; non-admin denied | [06](evidence/06_governance.md), [access test](evidence/06_governance_access_test.md) |
+| Each person sees only what they may | Regional analyst sees 85,998 of 300,000 customers; personal fields masked; non-admin denied | [06](evidence/06_governance.md), [full log](archive/06_governance_access_test_full.md) |
 | Bank-owned targeting that beats a dashboard | Model top 25%: 5.89% vs 5.49% baseline (CI +0.14 to +0.65 pts) | [05](evidence/05_ai_evaluation.md) |
 | Cohorts worth targeting next quarter | 9 of 106 cohorts expected at or above 5% for Q4 2026, with reasons | [05](evidence/05_ai_evaluation.md), [07](evidence/07_lakebase.md) |
 | Decisions recorded, not emailed | Approve or hold in the app; every change logged | [07](evidence/07_lakebase.md), [10](evidence/10_app.md) |

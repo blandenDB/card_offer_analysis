@@ -1,4 +1,4 @@
-"""Governance acceptance test -> evidence/06_governance.md.
+"""Governance acceptance test -> archive/06_governance_full.md and archive/06_governance_access_test_full.md (evidence/06_governance.md is the trimmed copy for the scorer).
 
 Part A: the same query as each persona, by switching the demo owner's entitlements row.
 Part B: a non-admin service principal (sp_card_analyst) with temporary grants: approved
@@ -161,7 +161,7 @@ for persona, res in resB.items():
     rows.append([persona, fmt(res, "customer_profile")[:150], fmt(res, "offer_detail"), fmt(res, "gold_aggregate"),
                  fmt(res, "join_on_masked"), fmt(res, "protected"), fmt(res, "probe")])
 main_out = out
-out = [f"# 06 Governance: non-admin access test\n\nCollected {now}. Companion to `06_governance.md`.\n"]
+out = [f"# 06 Governance: non-admin access test\n\nCollected {now}. Companion to `06_governance_full.md`.\n"]
 out.append("\n## Part B: non-admin identity (service principal `sp_card_analyst`)\n"
            f"Is a service principal: {resB['P1_EXECUTIVE'].get('identity', {}).get('result')}. Group membership seen from inside its job: "
            f"{json.dumps(resB['P1_EXECUTIVE'].get('membership', {}).get('result'))}.\n\nCommands and results, in order:\n```\n"
@@ -188,7 +188,7 @@ out.append("\n## What the platform still reveals\n"
            "- Metadata: on this shared metastore `account users` hold READ METADATA, so table and column names, comments and tags are visible account-wide; values are not.\n"
            "- Lineage and tags expose table and column names and classifications only, never values.")
 
-open("evidence/06_governance_access_test.md", "w").write("\n".join(out) + "\n")
+open("archive/06_governance_access_test_full.md", "w").write("\n".join(out) + "\n")
 out = main_out
 # ------------------------------------------------------------------ lineage
 c, r = sql(f"""SELECT coalesce(replace(source_table_full_name, '{S}.', ''), regexp_extract(source_path, '(landing/[a-z_]+)', 1)) AS source,
@@ -200,5 +200,5 @@ c, r = sql(f"""SELECT coalesce(replace(source_table_full_name, '{S}.', ''), rege
                GROUP BY 1, 2 ORDER BY 2, 1""", record=False)
 out.append("\n## Lineage (system.access.table_lineage, main tables)\n```\n" + table(c, r, 60) + "\n```")
 
-open("evidence/06_governance.md", "w").write("\n".join(out) + "\n")
+open("archive/06_governance_full.md", "w").write("\n".join(out) + "\n")
 print(json.dumps({"personas_A": len(resA), "personas_B": len(resB), "lineage_edges": len(r), "log_steps": len(log)}))

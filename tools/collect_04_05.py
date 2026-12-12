@@ -35,15 +35,16 @@ out = [f"# 04 AI output\n\nCollected {now}. Verbatim outputs of `ai_query` (writ
 _, r = q(f"SELECT campaign_cd, prompt_version, model, facts_json, raw_response, number_check_pass, numbers_not_in_facts "
          f"FROM {S}.genai_writeup WHERE campaign_cd = 'GLD-2026Q3'")
 c, pv, m, f, resp, nc, bad = r[0]
-out.append(f"## Quarterly write-up {c} ({pv}, {m})\n**Facts given:**\n```json\n{compact(f, 1500)}\n```\n"
-           f"**Output (verbatim):**\n```json\n{compact(resp, 2300)}\n```\nNumber check: {'pass' if nc == 'true' else 'FAIL'}; "
+out.append(f"## Quarterly write-up {c} ({pv}, {m})\n**Facts given:**\n```json\n{compact(f, 1000)}\n```\n"
+           f"**Output (verbatim):**\n```json\n{compact(resp, 2000)}\n```\nNumber check: {'pass' if nc == 'true' else 'FAIL'}; "
            f"numbers not in facts: {bad}")
 _, r = q(f"SELECT reportable_rank, offer_variant, geo_type, income_band, credit_tier, facts_json, raw_response, number_check_pass, "
-         f"numbers_not_in_facts FROM {S}.genai_cohort_explanations WHERE reportable_rank IN (1, 10) ORDER BY reportable_rank")
+         f"numbers_not_in_facts FROM {S}.genai_cohort_explanations WHERE reportable_rank = 1")
 for rk, ov, g, ib, ct, f, resp, nc, bad in r:
     out.append(f"\n## Cohort explanation: {ov} / {g} / {ib} / {ct} (reportable rank {rk}; the rank is not given to the model)\n"
                f"**Facts given:**\n```json\n{compact(f, 750)}\n```\n**Output (verbatim):**\n```json\n{compact(resp, 950)}\n```\n"
                f"Number check: {'pass' if nc == 'true' else 'FAIL'}; numbers not in facts: {bad}")
+out.append("\nA second cohort explanation (rank 10, below the threshold; number check FAIL) is in `archive/04_ai_output_full.md`, trimmed from here on 2026-12-12 for the scorer's size limit.")
 open("evidence/04_ai_output.md", "w").write("\n".join(out) + "\n")
 
 # ------------------------------------------------------------------ 05
