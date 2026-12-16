@@ -52,7 +52,7 @@ def rgb(h):
 
 
 # ------------------------------------------------------------------ content (numbers: evidence/HEADLINES.md)
-N = "[YOUR WORDS] "
+N = ""
 SLIDES = [
     {"id": "slide01", "master": "Databricks Theme: Dark", "layout": "3 Title Slide B - Dark",
      "ph": {("CENTERED_TITLE", 0): "Arkterus Bank can Choose its Own Gold Card Targets",
@@ -70,31 +70,39 @@ SLIDES = [
     {"id": "slide03", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "$3.8M spent at breakeven, with the signal unexplained",
             ("BODY", 1): "19 campaigns × $200,000 since Q1 2022; the latest campaign accepted at 2.5% against a 3% breakeven",
-            ("BODY", 0): "Suburban middle-class Gas and Groceries acceptance rose from 7.5% to 21.5%, but nobody can say why\nThe board wants +8% new Gold cards by year 3\nPrescreened offers are firm offers, and the selection criteria must be kept for 3 years (FCRA)\nFood, grocery and restaurant spend is over 20% of US card volume (CFPB, 2024)"},
-     "size": {"BODY": 18},
+            },
+     "draw": "chart",
+     "visual": ["Chart: acceptance by campaign, Q1 2022 to Q3 2026; every whole campaign sits between 2.1% and 3.5%, around the 3% breakeven and under the 5% threshold; the latest is 2.5%",
+                "Suburban middle class, Gas and Groceries, Q2 campaigns: 7.5% (2022), 12.3%, 16.0%, 18.5%, 21.5% (2026)",
+                "$3.8M spent on the vendor since Q1 2022; the suburban signal nobody can explain; +8% new Gold cards the board wants by year 3",
+                "FCRA: firm offers, criteria kept 3 years; food, grocery and restaurant spend is 20%+ of US card volume (CFPB, 2024)"],
      "notes": N + "Say: 19 campaigns at $200,000 each: $3.8 million, at about breakeven, and the latest came in at 2.5%. Meanwhile the board wants 8% more cards, and examiners expect you to show your selection criteria. Every quarter you wait is another $200,000 campaign at breakeven. | Point: the red line, then the four bullets. | Next: \"So what changes?\" | Ready: 3% breakeven is your $200K per 600 cards; FCRA keeps criteria 3 years."},
     {"id": "slide04", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "From the vendor's black box to a bank-owned process",
             ("BODY", 2): "Same customers, same offers: what changes is who decides and what can be shown",
-            ("SUBTITLE", 0): "Today: the vendor decides",
-            ("BODY", 0): "Targets come from a model the bank cannot see\nOne dimension at a time: city, or income, or age\nWeeks of write-ups after each report\nData leaves by SFTP; no lineage",
-            ("SUBTITLE", 1): "Tomorrow: the bank decides",
-            ("BODY", 1): "The bank scores its own customers; analysts approve\nCohorts by region, income, credit and offer\nDashboards, Genie and a drafted write-up on day one\nGoverned in Unity Catalog; every list traceable"},
-     "size": {"SUBTITLE": 20, "BODY": 17},
+            },
+     "draw": "shift",
+     "rows": [("Targeting", "A vendor model the bank cannot see", "The bank scores its own customers; analysts approve"),
+              ("Insight", "One dimension at a time: city, income or age", "Region × income × credit × offer, with drill-down"),
+              ("Speed", "Weeks of write-ups after each report", "Dashboards, Genie and a drafted write-up on day one"),
+              ("Governance", "Data leaves by SFTP; no lineage", "Governed in Unity Catalog; every list traceable")],
      "notes": N + "Say: Same customers, same offers, and the vendor still mails them. What changes is who decides who gets them, and what you can show afterwards: the bank scores its own customers, sees cohorts in several dimensions at once, and every list can be traced. | Point: left column, then right. | Next: \"Here is how it works.\" | Ready: no change to offer fulfilment."},
     {"id": "slide05", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "Six sources in; only two decisions need a person",
             ("BODY", 1): "One serverless quarterly job runs every step; people approve the targets and the write-up"},
-     "flow": True,
+     "draw": "flow",
      "notes": N + "Say: Six sources land each quarter, and one serverless job runs every step, all inside Unity Catalog, so access follows the person in every tool. Only two decisions need a person: approving the target profiles and approving the write-up. And we wrote the pass marks before we saw the results. Two claims failed, and we report them as failed. The AI drafts didn't pass either, so a person approves every one. | Point: sources on the left, through the Unity Catalog box, the App card on the right, then the Tested line. | Next: \"Here is what it means for each of you.\" | Ready: 22 quality rules; 149 files reconciled, 1 planted break caught; strain AUC gain 0.0069 vs 0.01 rule; grocery prices -0.57; deployed from one bundle."},
     {"id": "slide07", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "Each leader gets their own KPIs moved",
             ("BODY", 2): "Numbers from the test campaigns and the next campaign's forecast",
-            ("SUBTITLE", 0): "Chief Data Officer",
-            ("BODY", 0): "Acceptance vs 5%: the model's top quarter at 5.89%\n9 of 106 cohorts expected at or above 5% next campaign\nBoard target: 2,325 cards in 2025, 2,511 by year 3",
-            ("SUBTITLE", 1): "EVP - Data Analytics",
-            ("BODY", 1): "All 106 reportable cohorts analysed in-house\nGenie answers 10 of 10 benchmark questions\nWrite-ups drafted on file landing, reviewed by analysts"},
-     "size": {"SUBTITLE": 20, "BODY": 17},
+            },
+     "draw": "kpis",
+     "panels": [("CHIEF DATA OFFICER", [("5.89%", "Top quarter of offers accepted, against the 5% threshold"),
+                                         ("9 of 106", "Cohorts expected at or above 5% next campaign (forecast)"),
+                                         ("2,511", "Board target: cards by year 3 (2,325 in 2025)")]),
+                ("EVP - DATA ANALYTICS", [("106", "Reportable cohorts analysed in-house"),
+                                           ("10 of 10", "Genie benchmark questions answered correctly"),
+                                           ("Day one", "Write-ups drafted when files land, reviewed by analysts")])],
      "notes": N + "Say: For the CDO: acceptance against the 5% threshold, with 9 of 106 cohorts forecast to clear it next campaign. For the EVP: every cohort analysed in-house, with plain-English answers in seconds. Which of these do you report upward first? | Point: CDO column, then EVP. | Next: \"What is it worth?\" | Ready: 9 of 106 is a forecast; Genie 10 of 10 benchmarks."},
     {"id": "slide08", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The value case, with every assumption shown",
@@ -126,7 +134,7 @@ SLIDES = [
 def write_text_files():
     """Slide text for the repository (under 9,000 characters); speaker notes go to a private file outside the repo."""
     t = ["# Deck: slide text", "", "Plain-text copy of `deck/deck.pdf`, generated by `tools/build_deck.py`.", ""]
-    n = ["# Deck: speaker notes", "", "Speaker notes for `deck/deck.pdf` (also in the Google Slides file). Marked [YOUR WORDS]: the presenter rewrites them.", ""]
+    n = ["# Deck: speaker notes", "", "Speaker notes for `deck/deck.pdf` (also in the Google Slides file).", ""]
     for i, sp in enumerate(SLIDES, 1):
         title = sp["ph"].get(("TITLE", 0)) or sp["ph"].get(("CENTERED_TITLE", 0))
         t.append(f"## {i}. {title}")
@@ -135,7 +143,13 @@ def write_text_files():
                 t.append("- " + v.replace("\n", "; "))
         for h, b in sp.get("cards", []) + sp.get("bands", []):
             t.append(f"- {h}: {b}")
-        if sp.get("flow"):
+        for h, today, tomorrow in sp.get("rows", []):
+            t.append(f"- {h}: today, {today}; tomorrow, {tomorrow}")
+        for head, tiles in sp.get("panels", []):
+            t.append(f"- {head}: " + "; ".join(f"{n} {lab}" for n, lab in tiles))
+        for v in sp.get("visual", []):
+            t.append("- " + v)
+        if sp.get("draw") == "flow":
             t.append("- Diagram: inside the Unity Catalog and governance layer, Lakeflow (22 quality rules; 149 files reconciled), the gold layer (cohort metrics, one 12-task job), Model + AI (reason codes per offer; every AI draft approved by a person) and Lakebase (cohort scores only; approvals and history); 6 sources (5 bank systems + BLS prices) on the left; Genie space and the Databricks App on the right, where a person approves the targets and the write-up; 4 personas: row filters, masks, lineage raw file to target list; Tested: rules written before results; 2 claims reported as not met; no age group below 0.8")
         t.append("")
         n += [f"**{i}. {title}**", sp["notes"], ""]
@@ -145,8 +159,8 @@ def write_text_files():
     open(os.path.join(notes_dir, "SPEAKER_NOTES.md"), "w").write("\n".join(n))
 
 
-def box(sid, oid, x, y, w, h, text, fill, color, size=15, bold_first=True, outline=None, align="CENTER"):
-    out = [{"createShape": {"objectId": oid, "shapeType": "ROUND_RECTANGLE", "elementProperties": {
+def box(sid, oid, x, y, w, h, text, fill, color, size=15, bold_first=True, outline=None, align="CENTER", shape="ROUND_RECTANGLE"):
+    out = [{"createShape": {"objectId": oid, "shapeType": shape, "elementProperties": {
         "pageObjectId": sid, "size": {"width": {"magnitude": w * PT, "unit": "EMU"}, "height": {"magnitude": h * PT, "unit": "EMU"}},
         "transform": {"scaleX": 1, "scaleY": 1, "translateX": x * PT, "translateY": y * PT, "unit": "EMU"}}}},
         {"updateShapeProperties": {"objectId": oid, "fields": "shapeBackgroundFill.solidFill.color,outline,contentAlignment",
@@ -249,6 +263,10 @@ def sync_deck(pid, old_slides):
                 continue
             key = (ph["type"], ph.get("index", 0))
             new = sp["ph"].get(key)
+            if new is None and sp.get("draw") and ph["type"] in ("BODY", "SUBTITLE"):
+                reqs.append({"deleteObject": {"objectId": el["objectId"]}})
+                changed.append(f"{sp['id']} {key} removed")
+                continue
             live = "".join(t.get("textRun", {}).get("content", "") for t in el["shape"].get("text", {}).get("textElements", [])).rstrip("\n")
             if new is None or live == new:
                 continue
@@ -265,10 +283,126 @@ def sync_deck(pid, old_slides):
             changed.append(f"{sp['id']} {key}")
     if reqs:
         batch(pid, reqs)
-    sl = call("GET", f"https://slides.googleapis.com/v1/presentations/{pid}/pages/slide05")
-    olds = [e["objectId"] for e in sl.get("pageElements", []) if not e.get("shape", {}).get("placeholder")]
-    batch(pid, [{"deleteObject": {"objectId": o}} for o in olds] + arch("slide05"))
+    for sp in SLIDES:
+        if not sp.get("draw"):
+            continue
+        sl = call("GET", f"https://slides.googleapis.com/v1/presentations/{pid}/pages/{sp['id']}")
+        olds = [e["objectId"] for e in sl.get("pageElements", []) if not e.get("shape", {}).get("placeholder")]
+        batch(pid, [{"deleteObject": {"objectId": o}} for o in olds] + DRAW[sp["draw"]](sp["id"]))
     return {"dropped": drop, "order": want, "text_changed": changed, "skipped_hand_edits": skipped}
+
+
+def label(sid, oid, x, y, w, h, text, size, color, bold=False, align="START"):
+    return [{"createShape": {"objectId": oid, "shapeType": "TEXT_BOX", "elementProperties": {
+        "pageObjectId": sid, "size": {"width": {"magnitude": w * PT, "unit": "EMU"}, "height": {"magnitude": h * PT, "unit": "EMU"}},
+        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x * PT, "translateY": y * PT, "unit": "EMU"}}}},
+        {"insertText": {"objectId": oid, "text": text}},
+        {"updateTextStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {
+            "fontSize": {"magnitude": size, "unit": "PT"}, "bold": bold, "foregroundColor": {"opaqueColor": {"rgbColor": rgb(color)}}},
+            "fields": "fontSize,bold,foregroundColor"}},
+        {"updateParagraphStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {"alignment": align}, "fields": "alignment"}}]
+
+
+def hline(sid, oid, x1, x2, y, color, dash="DASH", weight=1.5):
+    return [{"createLine": {"objectId": oid, "lineCategory": "STRAIGHT", "elementProperties": {
+        "pageObjectId": sid, "size": {"width": {"magnitude": (x2 - x1) * PT, "unit": "EMU"}, "height": {"magnitude": 1, "unit": "EMU"}},
+        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x1 * PT, "translateY": y * PT, "unit": "EMU"}}}},
+        {"updateLineProperties": {"objectId": oid, "fields": "dashStyle,lineFill,weight", "lineProperties": {
+            "dashStyle": dash, "weight": {"magnitude": weight, "unit": "PT"}, "lineFill": {"solidFill": {"color": {"rgbColor": rgb(color)}}}}}}]
+
+
+def rect(sid, oid, x, y, w, h, fill, shape="RECTANGLE"):
+    return [{"createShape": {"objectId": oid, "shapeType": shape, "elementProperties": {
+        "pageObjectId": sid, "size": {"width": {"magnitude": w * PT, "unit": "EMU"}, "height": {"magnitude": h * PT, "unit": "EMU"}},
+        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x * PT, "translateY": y * PT, "unit": "EMU"}}}},
+        {"updateShapeProperties": {"objectId": oid, "fields": "shapeBackgroundFill.solidFill.color,outline", "shapeProperties": {
+            "shapeBackgroundFill": {"solidFill": {"color": {"rgbColor": rgb(fill)}}},
+            "outline": {"outlineFill": {"solidFill": {"color": {"rgbColor": rgb(fill)}}}, "weight": {"magnitude": 0.5, "unit": "PT"}}}}}]
+
+
+def stat(sid, oid, x, y, w, h, big, small, big_color, fill=LIGHT, big_size=28):
+    text = f"{big}\n{small}"
+    out = box(sid, oid, x, y, w, h, text, fill, NAVY, 15, bold_first=False, align="START")
+    out.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": len(big)},
+                                    "style": {"fontSize": {"magnitude": big_size, "unit": "PT"}, "bold": True,
+                                              "foregroundColor": {"opaqueColor": {"rgbColor": rgb(big_color)}}},
+                                    "fields": "fontSize,bold,foregroundColor"}})
+    return out
+
+
+# Whole-campaign acceptance (gold_campaign_summary, 2026-12-16) and the suburban Q2 path (answer key F3, evidence/HEADLINES.md)
+CAMPAIGN_RATES = [2.90, 3.24, 2.14, 2.15, 3.03, 3.21, 2.24, 2.29, 3.06, 3.40, 2.55, 2.44, 3.24, 3.54, 2.42, 2.43, 3.43, 3.51, 2.47]
+SUBURBAN_Q2 = [7.5, 12.3, 16.0, 18.5, 21.5]
+
+
+def chart(sid):
+    k = f"{sid}_g"
+    x0, x1, base, per = 70, 600, 468, 11.5          # 1 point of acceptance = 11.5pt
+    slot = (x1 - x0) / len(CAMPAIGN_RATES)
+    r = box(sid, k + "frame", x0 - 18, 124, x1 - x0 + 36, 372, "", WHITE, NAVY, bold_first=False, outline="#D0D4D6", shape="RECTANGLE")  # border around the whole chart
+    r += label(sid, k + "ttl", x0, 132, 530, 24, "Acceptance by campaign, Q1 2022 to Q3 2026", 15, NAVY, bold=True)
+    leg = "■ Whole campaign     ● Suburban middle class, Gas and Groceries (Q2)"
+    r += label(sid, k + "leg", x0, 154, 530, 22, leg, 13, NAVY)
+    j = leg.index("●")
+    r += [{"updateTextStyle": {"objectId": k + "leg", "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": 1},
+                               "style": {"foregroundColor": {"opaqueColor": {"rgbColor": rgb(TEAL)}}}, "fields": "foregroundColor"}},
+          {"updateTextStyle": {"objectId": k + "leg", "textRange": {"type": "FIXED_RANGE", "startIndex": j, "endIndex": j + 1},
+                               "style": {"foregroundColor": {"opaqueColor": {"rgbColor": rgb(LAVA)}}}, "fields": "foregroundColor"}}]
+    for i, v in enumerate(CAMPAIGN_RATES):
+        h = v * per
+        r += rect(sid, f"{k}b{i}", x0 + i * slot + 5, base - h, slot - 10, h, LAVA if i == len(CAMPAIGN_RATES) - 1 else TEAL)
+    r += label(sid, k + "last", x1 - slot / 2 - 24, base - 5 * per + 1, 48, 20, "2.5%", 13, LAVA, bold=True, align="CENTER")
+    r += hline(sid, k + "axis", x0, x1, base, MUTED, dash="SOLID", weight=1)
+    r += hline(sid, k + "be", x0, x1, base - 3 * per, MUTED)
+    r += hline(sid, k + "th", x0, x1, base - 5 * per, AMBER)
+    r += label(sid, k + "bel", x0 + 2 * slot, base - 5 * per + 1, 110, 18, "3% breakeven", 12, MUTED)
+    r += label(sid, k + "thl", x0 + 2 * slot, base - 5 * per - 27, 110, 18, "5% threshold", 12, AMBER, bold=True)
+    for n, v in enumerate(SUBURBAN_Q2):
+        cx, cy = x0 + (1 + 4 * n) * slot + slot / 2, base - v * per
+        r += rect(sid, f"{k}d{n}", cx - 7, cy - 7, 14, 14, LAVA, shape="ELLIPSE")
+        r += label(sid, f"{k}dl{n}", cx - 30, cy - 30, 60, 20, f"{v}%", 13, LAVA, bold=True, align="CENTER")
+    for n, yr in enumerate(range(2022, 2027)):
+        span = min(4, len(CAMPAIGN_RATES) - 4 * n)
+        r += label(sid, f"{k}yr{n}", x0 + 4 * n * slot, base + 3, span * slot, 20, str(yr), 13, NAVY, align="CENTER")
+    for n, (big, small, col) in enumerate([("$3.8M", "spent on the vendor since Q1 2022", LAVA),
+                                            ("7.5% to 21.5%", "a suburban signal nobody can explain", TEAL),
+                                            ("+8%", "new Gold cards the board wants by year 3", NAVY)]):
+        r += stat(sid, f"{k}s{n}", 630, 124 + n * 128, 270, 116, big, small, col)
+    r += label(sid, k + "foot", x0 - 18, 502, 830, 22, "FCRA: firm offers, criteria kept 3 years   |   Food, grocery and restaurant spend: 20%+ of US card volume (CFPB, 2024)", 13, MUTED)
+    return r
+
+
+def shift(sid):
+    k = f"{sid}_s"
+    sp = next(x for x in SLIDES if x["id"] == sid)
+    r = box(sid, k + "ht", 200, 140, 270, 28, "TODAY: THE VENDOR DECIDES", MUTED, WHITE, 13, bold_first=False)
+    r += box(sid, k + "hm", 515, 140, 385, 28, "TOMORROW: THE BANK DECIDES", GREEN, WHITE, 13, bold_first=False)
+    for oid in (k + "ht", k + "hm"):
+        r.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+    for i, (h, today, tomorrow) in enumerate(sp["rows"]):
+        y = 180 + i * 76
+        r += box(sid, f"{k}l{i}", 60, y, 125, 66, h, NAVY, WHITE, 15, bold_first=False)
+        r.append({"updateTextStyle": {"objectId": f"{k}l{i}", "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+        r += box(sid, f"{k}t{i}", 200, y, 270, 66, today, OAT_MID, NAVY, 15, bold_first=False)
+        r += arrow(sid, f"{k}a{i}", 476, y + 33, 510)
+        r += box(sid, f"{k}m{i}", 515, y, 385, 66, tomorrow, WHITE, NAVY, 15, bold_first=False, outline=GREEN)
+    return r
+
+
+def kpis(sid):
+    k = f"{sid}_p"
+    sp = next(x for x in SLIDES if x["id"] == sid)
+    for n, (head, tiles) in enumerate(sp["panels"]):
+        x, col = 60 + n * 430, (NAVY, GREEN)[n]
+        r = [] if n == 0 else r
+        r += box(sid, f"{k}h{n}", x, 140, 410, 36, head, col, WHITE, 15, bold_first=False)
+        r.append({"updateTextStyle": {"objectId": f"{k}h{n}", "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+        for i, (big, small) in enumerate(tiles):
+            r += stat(sid, f"{k}t{n}{i}", x, 190 + i * 100, 410, 90, big, small, (TEAL, GREEN)[n] if i else (LAVA, GREEN)[n])
+    return r
+
+
+DRAW = {"flow": arch, "chart": chart, "shift": shift, "kpis": kpis}
 
 
 if a.text_only:
@@ -366,8 +500,8 @@ for oid, (sp, typ, idx) in filled.items():
 
 for sp in SLIDES:
     sid = sp["id"]
-    if sp.get("flow"):
-        reqs += arch(sid)
+    if sp.get("draw"):
+        reqs += DRAW[sp["draw"]](sid)
     if sp.get("cards"):
         for i, (h, b) in enumerate(sp["cards"]):
             x, y = 60 + (i % 2) * 430, 160 + (i // 2) * 160
