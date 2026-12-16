@@ -19,6 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--template", required=True)
 ap.add_argument("--title", default="Gold Card Offer Analysis - Arkterus Bank")
 ap.add_argument("--text-only", action="store_true", help="only rewrite archive/DECK_TEXT.md and the private speaker notes")
+ap.add_argument("--redraw-flow", default="", help="presentation ID: redraw the slide 5 architecture diagram only")
 ap.add_argument("--update-notes", default="", help="presentation ID: replace its speaker notes, then rewrite the text files")
 a = ap.parse_args()
 TOK = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
@@ -83,7 +84,7 @@ SLIDES = [
      "ph": {("TITLE", 0): "Six sources in; only two decisions need a person",
             ("BODY", 1): "One quarterly job runs every step; people approve the targets and the write-up"},
      "flow": True,
-     "notes": N + "Say: Six sources land each quarter, and one job runs every step. Only two decisions need a person: approving the target profiles and approving the write-up. Your analysts stop formatting reports and start making decisions. | Point: left to right, then the two red boxes. | Next: \"Let me show you.\" | Ready: 22 quality rules; bad rows quarantined with a reason; 1 planted break caught."},
+     "notes": N + "Say: Six sources land each quarter, and one job runs every step. Only two decisions need a person: approving the target profiles and approving the write-up. Your analysts stop formatting reports and start making decisions. | Point: sources on the left, through the Unity Catalog box, then the App card on the right, where a person approves. | Next: \"Let me show you.\" | Ready: 22 quality rules; bad rows quarantined with a reason; 1 planted break caught."},
     {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "What you'll see: four stops in the app",
             ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
@@ -152,13 +153,79 @@ def write_text_files():
         for h, b in sp.get("cards", []) + sp.get("bands", []):
             t.append(f"- {h}: {b}")
         if sp.get("flow"):
-            t.append("- Flow: 6 sources, Lakeflow, Unity Catalog, Model + AI, Lakebase, App + Genie; a person approves the targets and the write-up")
+            t.append("- Diagram: inside the Unity Catalog and governance layer, Lakeflow (22 quality rules), the gold layer (cohort metrics, one 12-task job), Model + AI (propensity per offer, AI write-up drafts) and Lakebase (cohort scores, approvals and history); 6 sources (5 bank systems + BLS prices) on the left; Genie space and the Databricks App on the right, where a person approves the targets and the write-up; row filters, column masks, lineage and audit for every tool")
         t.append("")
         n += [f"**{i}. {title}**", sp["notes"], ""]
     open("archive/DECK_TEXT.md", "w").write("\n".join(t))
     notes_dir = os.path.expanduser("~/febar_private")
     os.makedirs(notes_dir, exist_ok=True)
     open(os.path.join(notes_dir, "SPEAKER_NOTES.md"), "w").write("\n".join(n))
+
+
+def box(sid, oid, x, y, w, h, text, fill, color, size=15, bold_first=True, outline=None, align="CENTER"):
+    out = [{"createShape": {"objectId": oid, "shapeType": "ROUND_RECTANGLE", "elementProperties": {
+        "pageObjectId": sid, "size": {"width": {"magnitude": w * PT, "unit": "EMU"}, "height": {"magnitude": h * PT, "unit": "EMU"}},
+        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x * PT, "translateY": y * PT, "unit": "EMU"}}}},
+        {"updateShapeProperties": {"objectId": oid, "fields": "shapeBackgroundFill.solidFill.color,outline,contentAlignment",
+                                   "shapeProperties": {"shapeBackgroundFill": {"solidFill": {"color": {"rgbColor": rgb(fill)}}},
+                                                       "contentAlignment": "MIDDLE",
+                                                       "outline": {"outlineFill": {"solidFill": {"color": {"rgbColor": rgb(outline or fill)}}},
+                                                                   "weight": {"magnitude": 2 if outline else 1, "unit": "PT"}}}}},
+        {"insertText": {"objectId": oid, "text": text or " "}},
+        {"updateTextStyle": {"objectId": oid, "textRange": {"type": "ALL"},
+                             "style": {"fontSize": {"magnitude": size, "unit": "PT"}, "foregroundColor": {"opaqueColor": {"rgbColor": rgb(color)}}},
+                             "fields": "fontSize,foregroundColor"}},
+        {"updateParagraphStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {"alignment": align}, "fields": "alignment"}}]
+    if bold_first and "\n" in text:
+        out.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": text.index("\n")},
+                                        "style": {"bold": True}, "fields": "bold"}})
+    return out
+
+
+def arrow(sid, oid, x1, y, x2):
+    return [{"createLine": {"objectId": oid, "lineCategory": "STRAIGHT", "elementProperties": {
+        "pageObjectId": sid, "size": {"width": {"magnitude": (x2 - x1) * PT, "unit": "EMU"}, "height": {"magnitude": 1, "unit": "EMU"}},
+        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x1 * PT, "translateY": y * PT, "unit": "EMU"}}}},
+        {"updateLineProperties": {"objectId": oid, "fields": "endArrow,lineFill,weight", "lineProperties": {
+            "endArrow": "FILL_ARROW", "weight": {"magnitude": 2, "unit": "PT"}, "lineFill": {"solidFill": {"color": {"rgbColor": rgb(MUTED)}}}}}}]
+
+
+OAT, OAT_MID, LAVA, GREEN, AMBER, BLUE = "#F9F7F4", "#EEEDE9", "#FF3621", "#00A972", "#FFAB00", "#2272B4"
+
+
+def pill(sid, oid, cx, y, w, text, fill, color):
+    out = box(sid, oid, cx - w / 2, y - 11, w, 22, text, fill, color, 11, bold_first=False)
+    out.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+    return out
+
+
+def card(sid, oid, x, y, w, h, label, lab_fill, lab_color, text, fill=WHITE, color=NAVY, outline=None, accent_last=None):
+    out = box(sid, oid, x, y, w, h, text, fill, color, 15, outline=outline or OAT_MID)
+    if accent_last:
+        start = text.rindex("\n") + 1
+        out.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "FIXED_RANGE", "startIndex": start, "endIndex": len(text)},
+                                        "style": {"foregroundColor": {"opaqueColor": {"rgbColor": rgb(accent_last)}}}, "fields": "foregroundColor"}})
+    return out + pill(sid, oid + "_lab", x + w / 2, y, min(w - 20, 120), label, lab_fill, lab_color)
+
+
+def arch(sid):
+    """Slide 5: one Unity Catalog container, labelled cards inside, sources left, consumers right."""
+    k = f"{sid}_k"
+    r = box(sid, k + "box", 150, 135, 585, 360, "", OAT, NAVY, outline=OAT_MID)
+    r += box(sid, k + "uc", 165, 150, 555, 30, "UNITY CATALOG AND GOVERNANCE LAYER", NAVY, WHITE, 15, bold_first=False)
+    r.append({"updateTextStyle": {"objectId": k + "uc", "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+    r += box(sid, k + "gov", 165, 450, 555, 32, "Row filters, column masks, lineage and audit for every tool", OAT_MID, NAVY, 15, bold_first=False)
+    r += card(sid, k + "src", 20, 250, 115, 150, "SOURCES", OAT_MID, NAVY, "6 sources\n5 bank systems + BLS prices")
+    r += card(sid, k + "lf", 165, 255, 130, 130, "INGESTION", LAVA, WHITE, "Lakeflow\n22 quality rules", outline=LAVA)
+    r += card(sid, k + "gold", 310, 225, 130, 190, "GOLD", AMBER, NAVY, "Gold layer\nCohort metrics\nOne 12-task job",
+              fill=NAVY, color=WHITE, outline=NAVY, accent_last=AMBER)
+    r += card(sid, k + "ml", 455, 200, 265, 100, "ML AND GENAI", GREEN, WHITE, "Model + AI\nPropensity per offer; AI write-up drafts", outline=GREEN)
+    r += card(sid, k + "lb", 455, 335, 265, 100, "SERVING", BLUE, WHITE, "Lakebase\nCohort scores; approvals and history", outline=BLUE)
+    r += card(sid, k + "gn", 750, 190, 190, 120, "SELF-SERVICE", AMBER, NAVY, "Genie space\nPlain-English answers, same access rules")
+    r += card(sid, k + "app", 750, 335, 190, 140, "DECISIONS", LAVA, WHITE, "Databricks App\nA person approves the targets and the write-up", outline=LAVA)
+    for i, (x1, y, x2) in enumerate([(135, 325, 165), (295, 320, 310), (440, 250, 455), (440, 385, 455), (720, 250, 750), (720, 400, 750)]):
+        r += arrow(sid, f"{k}ar{i}", x1, y, x2)
+    return r
 
 
 if a.text_only:
@@ -178,6 +245,14 @@ if a.update_notes:
     batch(a.update_notes, reqs)
     write_text_files()
     print(json.dumps({"notes_updated": len(pres["slides"])}))
+    raise SystemExit(0)
+
+if a.redraw_flow:
+    sl = call("GET", f"https://slides.googleapis.com/v1/presentations/{a.redraw_flow}/pages/slide05")
+    old = [e["objectId"] for e in sl.get("pageElements", []) if not e.get("shape", {}).get("placeholder")]
+    batch(a.redraw_flow, [{"deleteObject": {"objectId": o}} for o in old] + arch("slide05"))
+    write_text_files()
+    print(json.dumps({"deleted": len(old), "redrawn": "slide05"}))
     raise SystemExit(0)
 
 # ------------------------------------------------------------------ build
@@ -234,48 +309,11 @@ for oid, (sp, typ, idx) in filled.items():
                                          "style": {"fontSize": {"magnitude": size, "unit": "PT"}}, "fields": "fontSize"}})
 
 
-def box(sid, oid, x, y, w, h, text, fill, color, size=15, bold_first=True, outline=None, align="CENTER"):
-    out = [{"createShape": {"objectId": oid, "shapeType": "ROUND_RECTANGLE", "elementProperties": {
-        "pageObjectId": sid, "size": {"width": {"magnitude": w * PT, "unit": "EMU"}, "height": {"magnitude": h * PT, "unit": "EMU"}},
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x * PT, "translateY": y * PT, "unit": "EMU"}}}},
-        {"updateShapeProperties": {"objectId": oid, "fields": "shapeBackgroundFill.solidFill.color,outline,contentAlignment",
-                                   "shapeProperties": {"shapeBackgroundFill": {"solidFill": {"color": {"rgbColor": rgb(fill)}}},
-                                                       "contentAlignment": "MIDDLE",
-                                                       "outline": {"outlineFill": {"solidFill": {"color": {"rgbColor": rgb(outline or fill)}}},
-                                                                   "weight": {"magnitude": 2 if outline else 1, "unit": "PT"}}}}},
-        {"insertText": {"objectId": oid, "text": text}},
-        {"updateTextStyle": {"objectId": oid, "textRange": {"type": "ALL"},
-                             "style": {"fontSize": {"magnitude": size, "unit": "PT"}, "foregroundColor": {"opaqueColor": {"rgbColor": rgb(color)}}},
-                             "fields": "fontSize,foregroundColor"}},
-        {"updateParagraphStyle": {"objectId": oid, "textRange": {"type": "ALL"}, "style": {"alignment": align}, "fields": "alignment"}}]
-    if bold_first and "\n" in text:
-        out.append({"updateTextStyle": {"objectId": oid, "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": text.index("\n")},
-                                        "style": {"bold": True}, "fields": "bold"}})
-    return out
-
-
-def arrow(sid, oid, x1, y, x2):
-    return [{"createLine": {"objectId": oid, "lineCategory": "STRAIGHT", "elementProperties": {
-        "pageObjectId": sid, "size": {"width": {"magnitude": (x2 - x1) * PT, "unit": "EMU"}, "height": {"magnitude": 1, "unit": "EMU"}},
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": x1 * PT, "translateY": y * PT, "unit": "EMU"}}}},
-        {"updateLineProperties": {"objectId": oid, "fields": "endArrow,lineFill,weight", "lineProperties": {
-            "endArrow": "FILL_ARROW", "weight": {"magnitude": 2, "unit": "PT"}, "lineFill": {"solidFill": {"color": {"rgbColor": rgb(MUTED)}}}}}}]
-
 
 for sp in SLIDES:
     sid = sp["id"]
     if sp.get("flow"):
-        steps = ["6 sources\nlanded each quarter", "Lakeflow\n22 quality rules", "Unity Catalog\ngoverned gold",
-                 "Model + AI\nscores and drafts", "Lakebase\ndecisions, history", "App + Genie\nCDO and EVP"]
-        w, g, x0, y = 128, 14, 60, 190
-        for i, t in enumerate(steps):
-            reqs += box(sid, f"{sid}_b{i}", x0 + i * (w + g), y, w, 110, t, TEAL if i < 4 else NAVY, WHITE, 15)
-            if i < len(steps) - 1:
-                reqs += arrow(sid, f"{sid}_a{i}", x0 + i * (w + g) + w + 1, y + 55, x0 + (i + 1) * (w + g) - 1)
-        reqs += box(sid, f"{sid}_job", x0, 335, 4 * w + 3 * g, 90, "Automated\nOne 12-task quarterly job; bad rows quarantined with a reason",
-                    LIGHT, NAVY, 15)
-        reqs += box(sid, f"{sid}_p1", x0 + 4 * (w + g), 335, w, 90, "A person\napproves the targets", WHITE, NAVY, 15, outline=RED)
-        reqs += box(sid, f"{sid}_p2", x0 + 5 * (w + g), 335, w, 90, "A person\napproves the write-up", WHITE, NAVY, 15, outline=RED)
+        reqs += arch(sid)
     if sp.get("cards"):
         for i, (h, b) in enumerate(sp["cards"]):
             x, y = 60 + (i % 2) * 430, 160 + (i // 2) * 160
