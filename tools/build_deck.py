@@ -115,18 +115,19 @@ SLIDES = [
     {"id": "slide11", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The ask: approve a bounded pilot on real offers",
             ("BODY", 3): "Success: the bank half at or above 5% and above the vendor half (CI above 0), with no fair-lending flag",
-            ("SUBTITLE", 0): "Phase 1: shadow", ("BODY", 0): "Score the next campaign next to the vendor's list; no change to who gets offers",
-            ("SUBTITLE", 1): "Phase 2: split test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
-            ("SUBTITLE", 2): "The ask", ("BODY", 2): "Approve phase 1; kickoff Monday, January 4, with a campaign owner and a fair-lending reviewer"},
+            ("SUBTITLE", 0): "Phase 1: Shadow", ("BODY", 0): "Score the next campaign next to the vendor's list; no change to who gets offers",
+            ("SUBTITLE", 1): "Phase 2: Split Test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
+            ("SUBTITLE", 2): "The Ask", ("BODY", 2): "Approve phase 1; kickoff Monday, January 4, with a campaign owner and a fair-lending reviewer"},
      "size": {"SUBTITLE": 22, "BODY": 17},
      "notes": N + "Here's how we prove it with very little risk. First, we score your next campaign alongside the vendor's list, without changing who gets offers. Then we split one campaign, half the bank's picks and half the vendor's, so the comparison is fair. We agree today on what success looks like. So my ask: will you approve phase one? I'd like a 30-minute kickoff on Monday, January 4, with your campaign operations lead and a fair-lending reviewer. Before you answer, let me show you it working. | Point: the success line, then The ask. | Next: \"Let me show you.\" | If asked: two quarters; masked real feeds; after the demo, come back to the ask and stop talking."},
     {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "What you'll see: four stops in the app",
-            ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
-     "cards": [("1  Campaign results", "Watch: the latest campaign at 2.5%, under the 3% breakeven line"),
-               ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
-               ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
-               ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
+            ("BODY", 1): "Four stops in the live app, about seven minutes"},
+     "draw": "stops",
+     "cards": [("Campaign results", "Where the bank stands today"),
+               ("Cohort explorer", "Which groups clear 5%, and who sees what"),
+               ("Target profiles", "How the bank picks and approves its targets"),
+               ("Ask Genie", "Plain-English questions, answered in seconds")],
      "notes": N + "Let me show you how this works in the app, in four stops. First, campaign results: where the bank stands today. Second, the cohort explorer: which customer groups clear 5%, and how each person sees only their region. Third, target profiles: how the bank picks and approves its next targets. And fourth, Genie: plain-English questions, answered in seconds. | Point: each card as you name it. | Next: open the app. | If asked: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Monday, January 4)."},
 ]
 
@@ -402,7 +403,24 @@ def kpis(sid):
     return r
 
 
-DRAW = {"flow": arch, "chart": chart, "shift": shift, "kpis": kpis}
+def stops(sid):
+    k = f"{sid}_d"
+    sp = next(x for x in SLIDES if x["id"] == sid)
+    r, w, g = [], 195, 20
+    for i, (h, b) in enumerate(sp["cards"]):
+        x = 60 + i * (w + g)
+        text = f"{h}\n{b}"
+        r += box(sid, f"{k}c{i}", x, 175, w, 250, text, LIGHT, NAVY, 16, outline=OAT_MID)
+        r.append({"updateTextStyle": {"objectId": f"{k}c{i}", "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": len(h)},
+                                      "style": {"fontSize": {"magnitude": 19, "unit": "PT"}}, "fields": "fontSize"}})
+        r += box(sid, f"{k}n{i}", x + w / 2 - 26, 150, 52, 52, str(i + 1), (LAVA, TEAL, GREEN, NAVY)[i], WHITE, 22, bold_first=False, shape="ELLIPSE")
+        r.append({"updateTextStyle": {"objectId": f"{k}n{i}", "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
+        if i < len(sp["cards"]) - 1:
+            r += arrow(sid, f"{k}a{i}", x + w + 2, 300, x + w + g - 2)
+    return r
+
+
+DRAW = {"stops": stops, "flow": arch, "chart": chart, "shift": shift, "kpis": kpis}
 
 
 if a.text_only:
@@ -502,7 +520,7 @@ for sp in SLIDES:
     sid = sp["id"]
     if sp.get("draw"):
         reqs += DRAW[sp["draw"]](sid)
-    if sp.get("cards"):
+    if sp.get("cards") and not sp.get("draw"):
         for i, (h, b) in enumerate(sp["cards"]):
             x, y = 60 + (i % 2) * 430, 160 + (i // 2) * 160
             reqs += box(sid, f"{sid}_c{i}", x, y, 410, 140, f"{h}\n{b}", LIGHT, NAVY, 17, align="START")
