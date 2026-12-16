@@ -52,21 +52,18 @@ def rgb(h):
 
 
 # ------------------------------------------------------------------ content (numbers: evidence/HEADLINES.md)
-N = ""
 SLIDES = [
     {"id": "slide01", "master": "Databricks Theme: Dark", "layout": "3 Title Slide B - Dark",
      "ph": {("CENTERED_TITLE", 0): "Arkterus Bank can Choose its Own Gold Card Targets",
             ("SUBTITLE", 1): "Gold Card Offer Analysis for the Chief Data Officer and the EVP - Data Analytics",
-            ("SUBTITLE", 2): "December 2026  |  synthetic bank data, public BLS prices"},
-     "notes": N + "Thank you both. When we last spoke, you told me two things: you pay a vendor for a report you can't check, and acceptance is stuck at breakeven. Today I'll show you how Arkterus can choose its own Gold card targets, from its own data, and explain every choice to the board. | Point: the title. | Next: \"Here is the answer up front.\" | If asked: synthetic data built to behave like yours; grocery prices are real BLS data."},
+            ("SUBTITLE", 2): "December 2026  |  synthetic bank data, public BLS prices"},},
     {"id": "slide02", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The bank's own data finds who the vendor misses",
             ("BODY", 3): "The ask: a two-phase pilot on the next two campaigns, shadow first, then a split test",
             ("SUBTITLE", 0): "7.5% to 21.5%", ("BODY", 0): "Suburban middle-class acceptance on Gas and Groceries, Q2 2022 to Q2 2026; the vendor sends this group 7% of offers",
             ("SUBTITLE", 1): "5.89% vs 5.49%", ("BODY", 1): "The bank's model beats a dashboard baseline on its top quarter of offers (test campaigns 2026)",
             ("SUBTITLE", 2): "20,000", ("BODY", 2): "Customers on the next campaign's list, from 2 approved cohorts, none opted out"},
-     "size": {"SUBTITLE": 26, "BODY": 16},
-     "notes": N + "Here's the short version. Your best Gold card customers are suburban, middle-class households on the Gas and Groceries offer. Their acceptance has nearly tripled, from 7.5% to 21.5%, yet they get only 7% of your offers. When we tested the bank's own targeting on this year's campaigns, its best picks accepted at 5.89%, above your 5% threshold. And the list for your next campaign, 20,000 customers, is ready today. Which of these matters most to you? (PAUSE, let them answer.) | Point: the three numbers, then the ask line. | Next: \"Why this matters now.\" | If asked: 5.89% vs 5.49% for a well-built dashboard on 2026 campaigns the model never saw (+0.39 points, range +0.14 to +0.65); the list comes from 2 approved cohorts, none opted out."},
+     "size": {"SUBTITLE": 26, "BODY": 16},},
     {"id": "slide03", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "$3.8M spent at breakeven, with the signal unexplained",
             ("BODY", 1): "19 campaigns × $200,000 since Q1 2022; the latest campaign accepted at 2.5% against a 3% breakeven",
@@ -75,8 +72,7 @@ SLIDES = [
      "visual": ["Chart: acceptance by campaign, Q1 2022 to Q3 2026; every whole campaign sits between 2.1% and 3.5%, around the 3% breakeven and under the 5% threshold; the latest is 2.5%",
                 "Suburban middle class, Gas and Groceries, Q2 campaigns: 7.5% (2022), 12.3%, 16.0%, 18.5%, 21.5% (2026)",
                 "$3.8M spent on the vendor since Q1 2022; the suburban signal nobody can explain; +8% new Gold cards the board wants by year 3",
-                "FCRA: firm offers, criteria kept 3 years; food, grocery and restaurant spend is 20%+ of US card volume (CFPB, 2024)"],
-     "notes": N + "Since Q1 2022 you have run 19 campaigns at $200,000 each, $3.8 million in total. Look at the bars: every campaign has landed around your 3% breakeven, and the latest came in at 2.5%. Now look at the red dots: one group, suburban middle-class households on the Gas and Groceries offer, has climbed every year, from 7.5% to 21.5%. That is your best signal, and today nobody can explain it or target it. At the same time, the board wants 8% more Gold cards, and you have to keep and defend your selection criteria for examiners. Every quarter you wait is another $200,000 at breakeven. | Point: the bars on the breakeven line, then the red dots climbing, then the three tiles. | Next: \"So what changes?\" | If asked: 3% breakeven is $200K / 600 cards; campaigns ranged 2.1% to 3.5%; FCRA keeps criteria 3 years."},
+                "FCRA: firm offers, criteria kept 3 years; food, grocery and restaurant spend is 20%+ of US card volume (CFPB, 2024)"],},
     {"id": "slide04", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "From the vendor's black box to a bank-owned process",
             ("BODY", 2): "Same customers, same offers: what changes is who decides and what can be shown",
@@ -85,13 +81,11 @@ SLIDES = [
      "rows": [("Targeting", "A vendor model the bank cannot see", "The bank scores its own customers; analysts approve"),
               ("Insight", "One dimension at a time: city, income or age", "Region × income × credit × offer, with drill-down"),
               ("Speed", "Weeks of write-ups after each report", "Dashboards, Genie and a drafted write-up on day one"),
-              ("Governance", "Data leaves by SFTP; no lineage", "Governed in Unity Catalog; every list traceable")],
-     "notes": N + "Nothing changes for your customers or your offers, and the vendor still sends them. What changes is who decides who gets them. Today the vendor decides, and you can't see how. Tomorrow your team decides, using your own data, with a view across region, income and credit at once, and a record of every choice. | Point: each row, today then tomorrow. | Next: \"Here is how it works.\" | If asked: no change to offer fulfilment."},
+              ("Governance", "Data leaves by SFTP; no lineage", "Governed in Unity Catalog; every list traceable")],},
     {"id": "slide05", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "Six sources in; only two decisions need a person",
             ("BODY", 1): "One serverless quarterly job runs every step; people approve the targets and the write-up"},
-     "draw": "flow",
-     "notes": N + "Here's how it works, in one picture. Your data comes in every quarter and runs through one automated process on one secure platform. Everyone sees only what they're allowed to see, in every tool. People make just two decisions: which customers to target, and whether the quarterly write-up is ready. We also set the pass marks before we saw any results, and where something didn't pass, we say so. The AI drafts haven't passed yet, so a person approves every one. | Point: sources on the left, through the Unity Catalog box, the App card on the right, then the Tested line. | Next: \"Here is what it means for each of you.\" | If asked: 22 quality rules; 149 files reconciled, 1 planted break caught; strain AUC gain 0.0069 vs 0.01 rule; grocery prices -0.57; deployed from one bundle."},
+     "draw": "flow",},
     {"id": "slide07", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "Each leader gets their own KPIs moved",
             ("BODY", 2): "Numbers from the test campaigns and the next campaign's forecast",
@@ -102,16 +96,14 @@ SLIDES = [
                                          ("2,511", "Board target: cards by year 3 (2,325 in 2025)")]),
                 ("EVP - DATA ANALYTICS", [("106", "Reportable cohorts analysed in-house"),
                                            ("10 of 10", "Genie benchmark questions answered correctly"),
-                                           ("Day one", "Write-ups drafted when files land, reviewed by analysts")])],
-     "notes": N + "Here's what this means for each of you. For the CDO: the bank's best picks clear your 5% threshold, 9 customer groups are expected to clear it next campaign, and there's a clear path to the board's target. For the EVP: your team can analyse every group in-house, get plain-English answers in seconds, and start each quarter with a drafted write-up instead of a blank page. Which of these do you report upward first? | Point: CDO column, then EVP. | Next: \"What is it worth?\" | If asked: 9 of 106 is a forecast; Genie 10 of 10 benchmarks."},
+                                           ("Day one", "Write-ups drafted when files land, reviewed by analysts")])],},
     {"id": "slide08", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The value case, with every assumption shown",
             ("BODY", 3): "Illustrative values, not results; the bank's own numbers match the vendor's within 0.04 points",
             ("SUBTITLE", 0): "$533K a year", ("BODY", 0): "Acceptance from 3% to 5% on 20,000 offers: +400 cards a campaign. Assumes $333 a card ($200K / 600 at breakeven), 4 campaigns",
             ("SUBTITLE", 1): "$120K a year", ("BODY", 1): "Analyst time once drafts pass review. Assumes 5 analysts, up to 3 weeks a quarter, two thirds less, $3,000 a week",
             ("SUBTITLE", 2): "2,511 cards", ("BODY", 2): "Board target by year 3 (+8% on 2,325 in 2025); 5% on 80,000 offers would give 4,000"},
-     "size": {"SUBTITLE": 26, "BODY": 16},
-     "notes": N + "What is it worth? If acceptance moves from 3% to 5% on the same 20,000 offers, that's about 1,600 more cards a year, roughly $533,000, valued at your own breakeven. Freeing up analyst time adds about $120,000 once the AI drafts are good enough. We're not counting any savings on the vendor fee. These are estimates, so let me show you the app working, and then how we would prove these numbers with your data. | Point: each card's assumption line. | Next: \"Let me show you.\" | If asked: $333 a card; 4 campaigns a year; illustrative, not a result."},
+     "size": {"SUBTITLE": 26, "BODY": 16},},
     {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "What you'll see: four stops in the app",
             ("BODY", 1): "Four stops in the live app, about seven minutes"},
@@ -119,18 +111,22 @@ SLIDES = [
      "cards": [("Campaign results", "Where the bank stands today"),
                ("Cohort explorer", "Which groups clear 5%, and who sees what"),
                ("Target profiles", "How the bank picks and approves its targets"),
-               ("Ask Genie", "Plain-English questions, answered in seconds")],
-     "notes": N + "Let me show you how this works in the app, in four stops. First, campaign results: where the bank stands today. Second, the cohort explorer: which customer groups clear 5%, and how each person sees only their region. Third, target profiles: how the bank picks and approves its next targets. And fourth, Genie: plain-English questions, answered in seconds. | Point: each card as you name it. | Next: open the app. | If asked: the demo uses the live app on synthetic data; after stop 4, come back to the last slide to close."},
+               ("Ask Genie", "Plain-English questions, answered in seconds")],},
     {"id": "slide11", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
      "ph": {("TITLE", 0): "The ask: approve a bounded pilot on real offers",
             ("BODY", 3): "Success: the bank half at or above 5% and above the vendor half (CI above 0), with no fair-lending flag",
             ("SUBTITLE", 0): "Phase 1: Shadow", ("BODY", 0): "Score the next campaign next to the vendor's list; no change to who gets offers",
             ("SUBTITLE", 1): "Phase 2: Split Test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
             ("SUBTITLE", 2): "The Ask", ("BODY", 2): "Approve phase 1; kickoff Monday, January 4, with a campaign owner and a fair-lending reviewer"},
-     "size": {"SUBTITLE": 22, "BODY": 17},
-     "notes": N + "So that's what it looks like in practice. The next step is to prove it on your real campaigns, with very little risk. First, we score your next campaign alongside the vendor's list, without changing who gets offers. Then we split one campaign, half the bank's picks and half the vendor's, so the comparison is fair. We agree today on what success looks like. So my ask: will you approve phase one? I'd like a 30-minute kickoff on Monday, January 4, with your campaign operations lead and a fair-lending reviewer. (Stop talking and wait for their answer.) | Point: the success line, then The ask. | Next: their answer, then questions. | If asked: two quarters; masked real feeds; success means the bank's half at or above 5% and beating the vendor's half, with no fair-lending flag."},
+     "size": {"SUBTITLE": 22, "BODY": 17},},
 ]
 
+
+# Speaker notes live outside the repository (private); the deck builds without them if the file is missing.
+NOTES_FILE = os.path.expanduser(os.environ.get("DECK_NOTES", "~/febar_private/deck_notes.json"))
+NOTES = json.load(open(NOTES_FILE)) if os.path.exists(NOTES_FILE) else {}
+for _sp in SLIDES:
+    _sp["notes"] = NOTES.get(_sp["id"], "")
 
 def write_text_files():
     """Slide text for the repository (under 9,000 characters); speaker notes go to a private file outside the repo."""
@@ -447,7 +443,7 @@ if a.sync_deck:
     old_slides = []
     if a.old_spec:
         src = open(a.old_spec).read()
-        old_slides = eval(compile(src[src.index("SLIDES = ["):src.index("\n]\n", src.index("SLIDES = ["))+2].split("=", 1)[1].strip(), "old", "eval"), {"N": N})
+        old_slides = eval(compile(src[src.index("SLIDES = ["):src.index("\n]\n", src.index("SLIDES = ["))+2].split("=", 1)[1].strip(), "old", "eval"), {"N": ""})
     out = sync_deck(a.sync_deck, old_slides)
     write_text_files()
     print(json.dumps(out))
