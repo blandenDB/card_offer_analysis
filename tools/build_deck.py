@@ -109,9 +109,9 @@ SLIDES = [
             ("BODY", 3): "Success: the bank half at or above 5% and above the vendor half (CI above 0), with no fair-lending flag",
             ("SUBTITLE", 0): "Phase 1: shadow", ("BODY", 0): "Score the next campaign next to the vendor's list; no change to who gets offers",
             ("SUBTITLE", 1): "Phase 2: split test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
-            ("SUBTITLE", 2): "The ask", ("BODY", 2): "Approve phase 1; kickoff Thursday, December 17, with a campaign owner and a fair-lending reviewer"},
+            ("SUBTITLE", 2): "The ask", ("BODY", 2): "Approve phase 1; kickoff Monday, January 4, with a campaign owner and a fair-lending reviewer"},
      "size": {"SUBTITLE": 22, "BODY": 17},
-     "notes": N + "Say: Phase 1 scores your next campaign in shadow, with no change to who gets offers. Phase 2 splits one campaign so the comparison is fair. The pass mark is written down today. Your risk is limited to one campaign. So, will you approve phase 1? I'd like a 30-minute kickoff on Thursday, December 17, with your campaign operations owner and a fair-lending reviewer. Before you answer, let me show you it working. | Point: the success line, then The ask. | Next: \"Let me show you.\" | Ready: two quarters; masked real feeds; after the demo, come back to the ask and stop talking."},
+     "notes": N + "Say: Phase 1 scores your next campaign in shadow, with no change to who gets offers. Phase 2 splits one campaign so the comparison is fair. The pass mark is written down today. Your risk is limited to one campaign. So, will you approve phase 1? I'd like a 30-minute kickoff on Monday, January 4, with your campaign operations owner and a fair-lending reviewer. Before you answer, let me show you it working. | Point: the success line, then The ask. | Next: \"Let me show you.\" | Ready: two quarters; masked real feeds; after the demo, come back to the ask and stop talking."},
     {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "What you'll see: four stops in the app",
             ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
@@ -119,7 +119,7 @@ SLIDES = [
                ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
                ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
                ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
-     "notes": N + "Say: Four stops. Watch for three things: the 5% line, what a regional analyst can and can't see, and the AI draft labelled for review. | Point: the four cards. | Next: open the app. | Ready: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Thursday, December 17)."},
+     "notes": N + "Say: Four stops. Watch for three things: the 5% line, what a regional analyst can and can't see, and the AI draft labelled for review. | Point: the four cards. | Next: open the app. | Ready: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Monday, January 4)."},
 ]
 
 
