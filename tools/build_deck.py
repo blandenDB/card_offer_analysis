@@ -19,6 +19,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--template", required=True)
 ap.add_argument("--title", default="Gold Card Offer Analysis - Arkterus Bank")
 ap.add_argument("--text-only", action="store_true", help="only rewrite archive/DECK_TEXT.md and the private speaker notes")
+ap.add_argument("--sync-deck", default="", help="presentation ID: drop slides not in SLIDES, reorder, redraw slide 5, sync placeholder text and notes")
+ap.add_argument("--old-spec", default="", help="with --sync-deck: previous build_deck.py, to detect hand edits")
 ap.add_argument("--redraw-flow", default="", help="presentation ID: redraw the slide 5 architecture diagram only")
 ap.add_argument("--update-notes", default="", help="presentation ID: replace its speaker notes, then rewrite the text files")
 a = ap.parse_args()
@@ -53,7 +55,7 @@ def rgb(h):
 N = "[YOUR WORDS] "
 SLIDES = [
     {"id": "slide01", "master": "Databricks Theme: Dark", "layout": "3 Title Slide B - Dark",
-     "ph": {("CENTERED_TITLE", 0): "Arkterus Bank can choose its own Gold card targets",
+     "ph": {("CENTERED_TITLE", 0): "Arkterus Bank can Choose its Own Gold Card Targets",
             ("SUBTITLE", 1): "Gold Card Offer Analysis for the Chief Data Officer and the EVP - Data Analytics",
             ("SUBTITLE", 2): "December 2026  |  synthetic bank data, public BLS prices"},
      "notes": N + "Say: When we last spoke, you described a vendor report you can't check and acceptance stuck at breakeven. In the next 15 minutes I'll show that Arkterus can pick its own Gold card targets from its own data, and prove each pick to the board. | Point: the title. | Next: \"Here is the answer up front.\" | Ready: synthetic data built to behave like yours; grocery prices are real BLS data."},
@@ -82,17 +84,9 @@ SLIDES = [
      "notes": N + "Say: Same customers, same offers, and the vendor still mails them. What changes is who decides who gets them, and what you can show afterwards: the bank scores its own customers, sees cohorts in several dimensions at once, and every list can be traced. | Point: left column, then right. | Next: \"Here is how it works.\" | Ready: no change to offer fulfilment."},
     {"id": "slide05", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
      "ph": {("TITLE", 0): "Six sources in; only two decisions need a person",
-            ("BODY", 1): "One quarterly job runs every step; people approve the targets and the write-up"},
+            ("BODY", 1): "One serverless quarterly job runs every step; people approve the targets and the write-up"},
      "flow": True,
-     "notes": N + "Say: Six sources land each quarter, and one job runs every step. Only two decisions need a person: approving the target profiles and approving the write-up. Your analysts stop formatting reports and start making decisions. | Point: sources on the left, through the Unity Catalog box, then the App card on the right, where a person approves. | Next: \"Let me show you.\" | Ready: 22 quality rules; bad rows quarantined with a reason; 1 planted break caught."},
-    {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
-     "ph": {("TITLE", 0): "What you'll see: four stops in the app",
-            ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
-     "cards": [("1  Campaign results", "Watch: the latest campaign at 2.5%, under the 3% breakeven line"),
-               ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
-               ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
-               ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
-     "notes": N + "Say: Four stops. Watch for three things: the 5% line, what a regional analyst can and can't see, and the AI draft labelled for review. | Point: the four cards. | Next: open the app. | Ready: the demo uses the live app on synthetic data."},
+     "notes": N + "Say: Six sources land each quarter, and one serverless job runs every step, all inside Unity Catalog, so access follows the person in every tool. Only two decisions need a person: approving the target profiles and approving the write-up. And we wrote the pass marks before we saw the results. Two claims failed, and we report them as failed. The AI drafts didn't pass either, so a person approves every one. | Point: sources on the left, through the Unity Catalog box, the App card on the right, then the Tested line. | Next: \"Here is what it means for each of you.\" | Ready: 22 quality rules; 149 files reconciled, 1 planted break caught; strain AUC gain 0.0069 vs 0.01 rule; grocery prices -0.57; deployed from one bundle."},
     {"id": "slide07", "master": "Databricks Theme: Light", "layout": "9 Content B - 2 Column",
      "ph": {("TITLE", 0): "Each leader gets their own KPIs moved",
             ("BODY", 2): "Numbers from the test campaigns and the next campaign's forecast",
@@ -109,34 +103,23 @@ SLIDES = [
             ("SUBTITLE", 1): "$120K a year", ("BODY", 1): "Analyst time once drafts pass review. Assumes 5 analysts, up to 3 weeks a quarter, two thirds less, $3,000 a week",
             ("SUBTITLE", 2): "2,511 cards", ("BODY", 2): "Board target by year 3 (+8% on 2,325 in 2025); 5% on 80,000 offers would give 4,000"},
      "size": {"SUBTITLE": 26, "BODY": 16},
-     "notes": N + "Say: If acceptance moves from 3% to 5%, that's about $533,000 a year at your own breakeven value of $333 a card. Analyst time adds about $120,000, but only once the drafts pass review. I'm not claiming any saving on the vendor fee. The value comes from more cards. | Point: each card's assumption line. | Next: \"Why you can trust these numbers.\" | Ready: $333 a card; 4 campaigns a year; illustrative, not a result."},
-    {"id": "slide09", "master": "Databricks Theme: Light", "layout": "11 Content C - 3 Column",
-     "ph": {("TITLE", 0): "Trust it: governed, tested and honest about limits",
-            ("BODY", 3): "Rules for success were written before any result",
-            ("SUBTITLE", 0): "Governed", ("BODY", 0): "4 personas stored as data\nA regional analyst sees 85,998 of 300,000 customers\nNames, emails and credit scores masked unless entitled",
-            ("SUBTITLE", 1): "Tested", ("BODY", 1): "Cash-flow strain and grocery prices: reported as no claim\nAI drafts failed the rules, so they stay analyst-reviewed\nNo age group below 0.8 in the fair-lending check",
-            ("SUBTITLE", 2): "Traceable", ("BODY", 2): "149 files reconciled; the 1 planted break caught\nOne history row for every change\nLineage from raw file to target list"},
-     "size": {"SUBTITLE": 20, "BODY": 16},
-     "notes": N + "Say: Access follows the person in every tool. We wrote the pass marks before we saw the results. Two claims failed, and we report them as failed. The AI drafts didn't pass either, so a person approves every one. Nothing here is hidden from an examiner. | Point: Tested column. | Next: \"For your technical team, one page.\" | Ready: strain AUC gain 0.0069 vs 0.01 rule; grocery prices -0.57."},
-    {"id": "slide10", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
-     "ph": {("TITLE", 0): "One platform, end to end, for the technical team",
-            ("BODY", 1): "Serverless throughout; deployed from one bundle"},
-     "bands": [("Ingest and process", "Lakeflow pipeline (Auto Loader, AUTO CDC, expectations) and one 12-task Lakeflow Job"),
-               ("Govern", "Unity Catalog: entitlements table, region row filter, masks, tags, lineage"),
-               ("Intelligence", "Logistic regression per offer in MLflow and Unity Catalog; ai_query drafts; MLflow judges"),
-               ("Serve and act", "Lakebase (Postgres) for decisions, a Genie space, and a Databricks App")],
-     "notes": N + "Say: One platform, deployed from one bundle: ingest, govern, model and serve. Your team has one place to run it and one place to audit it. | Point: the four bands. | Next: \"How we would prove it with your data.\" | Ready: logistic regression for reason codes; serverless throughout."},
+     "notes": N + "Say: If acceptance moves from 3% to 5%, that's about $533,000 a year at your own breakeven value of $333 a card. Analyst time adds about $120,000, but only once the drafts pass review. I'm not claiming any saving on the vendor fee. The value comes from more cards. | Point: each card's assumption line. | Next: \"How we would prove it with your data.\" | Ready: $333 a card; 4 campaigns a year; illustrative, not a result."},
     {"id": "slide11", "master": "Databricks Theme: Light", "layout": "13 Content C - 3 Column Cards",
-     "ph": {("TITLE", 0): "A bounded pilot proves it on real offers",
+     "ph": {("TITLE", 0): "The ask: approve a bounded pilot on real offers",
             ("BODY", 3): "Success: the bank half at or above 5% and above the vendor half (CI above 0), with no fair-lending flag",
             ("SUBTITLE", 0): "Phase 1: shadow", ("BODY", 0): "Score the next campaign next to the vendor's list; no change to who gets offers",
             ("SUBTITLE", 1): "Phase 2: split test", ("BODY", 1): "The following campaign: half the offers from bank-approved cohorts, half from the vendor",
-            ("SUBTITLE", 2): "What we need", ("BODY", 2): "Masked real feeds, a campaign operations owner, and a fair-lending reviewer"},
+            ("SUBTITLE", 2): "The ask", ("BODY", 2): "Approve phase 1; kickoff Thursday, December 17, with a campaign owner and a fair-lending reviewer"},
      "size": {"SUBTITLE": 22, "BODY": 17},
-     "notes": N + "Say: Phase 1 scores your next campaign in shadow, with no change to who gets offers. Phase 2 splits one campaign so the comparison is fair. The pass mark is written down today. Your risk is limited to one campaign. | Point: the success line. | Next: \"To close.\" | Ready: two quarters; masked feeds; a campaign owner and a fair-lending reviewer."},
-    {"id": "slide12", "master": "Databricks Theme: Light", "layout": "Content E - Power Statement 1",
-     "ph": {("TITLE", 0): "Next quarter's Gold card targets can come from the bank's own data"},
-     "notes": N + "Say: So next quarter's Gold card targets can come from your own data. Will you approve phase 1? I'd like a 30-minute kickoff on Thursday, December 17, with your campaign operations owner and a fair-lending reviewer. (Stop talking and wait.) | Point: the statement. | Next: questions. | Ready: see the answer bank."},
+     "notes": N + "Say: Phase 1 scores your next campaign in shadow, with no change to who gets offers. Phase 2 splits one campaign so the comparison is fair. The pass mark is written down today. Your risk is limited to one campaign. So, will you approve phase 1? I'd like a 30-minute kickoff on Thursday, December 17, with your campaign operations owner and a fair-lending reviewer. Before you answer, let me show you it working. | Point: the success line, then The ask. | Next: \"Let me show you.\" | Ready: two quarters; masked real feeds; after the demo, come back to the ask and stop talking."},
+    {"id": "slide06", "master": "Databricks Theme: Light", "layout": "7 Content A - Basic",
+     "ph": {("TITLE", 0): "What you'll see: four stops in the app",
+            ("BODY", 1): "Watch for the 5% threshold, the region filter, the approval and the AI draft labels"},
+     "cards": [("1  Campaign results", "Watch: the latest campaign at 2.5%, under the 3% breakeven line"),
+               ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
+               ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
+               ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
+     "notes": N + "Say: Four stops. Watch for three things: the 5% line, what a regional analyst can and can't see, and the AI draft labelled for review. | Point: the four cards. | Next: open the app. | Ready: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Thursday, December 17)."},
 ]
 
 
@@ -153,7 +136,7 @@ def write_text_files():
         for h, b in sp.get("cards", []) + sp.get("bands", []):
             t.append(f"- {h}: {b}")
         if sp.get("flow"):
-            t.append("- Diagram: inside the Unity Catalog and governance layer, Lakeflow (22 quality rules), the gold layer (cohort metrics, one 12-task job), Model + AI (propensity per offer, AI write-up drafts) and Lakebase (cohort scores, approvals and history); 6 sources (5 bank systems + BLS prices) on the left; Genie space and the Databricks App on the right, where a person approves the targets and the write-up; row filters, column masks, lineage and audit for every tool")
+            t.append("- Diagram: inside the Unity Catalog and governance layer, Lakeflow (22 quality rules; 149 files reconciled), the gold layer (cohort metrics, one 12-task job), Model + AI (reason codes per offer; every AI draft approved by a person) and Lakebase (cohort scores only; approvals and history); 6 sources (5 bank systems + BLS prices) on the left; Genie space and the Databricks App on the right, where a person approves the targets and the write-up; 4 personas: row filters, masks, lineage raw file to target list; Tested: rules written before results; 2 claims reported as not met; no age group below 0.8")
         t.append("")
         n += [f"**{i}. {title}**", sp["notes"], ""]
     open("archive/DECK_TEXT.md", "w").write("\n".join(t))
@@ -214,18 +197,78 @@ def arch(sid):
     r = box(sid, k + "box", 150, 135, 585, 360, "", OAT, NAVY, outline=OAT_MID)
     r += box(sid, k + "uc", 165, 150, 555, 30, "UNITY CATALOG AND GOVERNANCE LAYER", NAVY, WHITE, 15, bold_first=False)
     r.append({"updateTextStyle": {"objectId": k + "uc", "textRange": {"type": "ALL"}, "style": {"bold": True}, "fields": "bold"}})
-    r += box(sid, k + "gov", 165, 450, 555, 32, "Row filters, column masks, lineage and audit for every tool", OAT_MID, NAVY, 15, bold_first=False)
+    r += box(sid, k + "gov", 165, 450, 555, 32, "4 personas: row filters, masks, lineage raw file to target list", OAT_MID, NAVY, 15, bold_first=False)
     r += card(sid, k + "src", 20, 250, 115, 150, "SOURCES", OAT_MID, NAVY, "6 sources\n5 bank systems + BLS prices")
-    r += card(sid, k + "lf", 165, 255, 130, 130, "INGESTION", LAVA, WHITE, "Lakeflow\n22 quality rules", outline=LAVA)
+    r += card(sid, k + "lf", 165, 255, 130, 130, "INGESTION", LAVA, WHITE, "Lakeflow\n22 quality rules; 149 files reconciled", outline=LAVA)
     r += card(sid, k + "gold", 310, 225, 130, 190, "GOLD", AMBER, NAVY, "Gold layer\nCohort metrics\nOne 12-task job",
               fill=NAVY, color=WHITE, outline=NAVY, accent_last=AMBER)
-    r += card(sid, k + "ml", 455, 200, 265, 100, "ML AND GENAI", GREEN, WHITE, "Model + AI\nPropensity per offer; AI write-up drafts", outline=GREEN)
-    r += card(sid, k + "lb", 455, 335, 265, 100, "SERVING", BLUE, WHITE, "Lakebase\nCohort scores; approvals and history", outline=BLUE)
+    r += card(sid, k + "ml", 455, 200, 265, 100, "ML AND GENAI", GREEN, WHITE, "Model + AI\nReason codes per offer; every AI draft approved by a person", outline=GREEN)
+    r += card(sid, k + "lb", 455, 335, 265, 100, "SERVING", BLUE, WHITE, "Lakebase\nCohort scores only; approvals and history", outline=BLUE)
     r += card(sid, k + "gn", 750, 190, 190, 120, "SELF-SERVICE", AMBER, NAVY, "Genie space\nPlain-English answers, same access rules")
     r += card(sid, k + "app", 750, 335, 190, 140, "DECISIONS", LAVA, WHITE, "Databricks App\nA person approves the targets and the write-up", outline=LAVA)
+    t = "Tested: rules written before results; 2 claims reported as not met; no age group below 0.8"
+    r += box(sid, k + "test", 150, 501, 790, 28, t, WHITE, NAVY, 15, bold_first=False, outline=WHITE)
+    r.append({"updateTextStyle": {"objectId": k + "test", "textRange": {"type": "FIXED_RANGE", "startIndex": 0, "endIndex": 7},
+                                  "style": {"bold": True, "foregroundColor": {"opaqueColor": {"rgbColor": rgb(LAVA)}}}, "fields": "bold,foregroundColor"}})
     for i, (x1, y, x2) in enumerate([(135, 325, 165), (295, 320, 310), (440, 250, 455), (440, 385, 455), (720, 250, 750), (720, 400, 750)]):
         r += arrow(sid, f"{k}ar{i}", x1, y, x2)
     return r
+
+
+def ph_size(sp, typ, idx):
+    lay = sp["layout"]
+    subtitle_line = typ == "BODY" and ((lay.startswith("7 ") and idx == 1) or (lay.startswith("9 ") and idx == 2) or idx == 3)
+    if typ == "CENTERED_TITLE":
+        size = 40
+    elif typ == "TITLE":
+        size = None if "Power Statement" in lay else 28
+    elif lay.startswith("3 Title Slide"):
+        size = 20 if idx == 1 else 15
+    elif subtitle_line:
+        size = 16
+    else:
+        size = sp.get("size", {}).get(typ, 16)
+    return None if size is None else max(size, 15)
+
+
+def sync_deck(pid, old_slides):
+    pres = call("GET", f"https://slides.googleapis.com/v1/presentations/{pid}")
+    want = [sp["id"] for sp in SLIDES]
+    drop = [sl["objectId"] for sl in pres["slides"] if sl["objectId"] not in want]
+    if drop:
+        batch(pid, [{"deleteObject": {"objectId": o}} for o in drop])
+    batch(pid, [{"updateSlidesPosition": {"slideObjectIds": [sid], "insertionIndex": i}} for i, sid in enumerate(want)])
+    pres = call("GET", f"https://slides.googleapis.com/v1/presentations/{pid}")
+    old = {sp["id"]: sp for sp in old_slides}
+    reqs, changed, skipped = [], [], []
+    for sl in pres["slides"]:
+        sp = next(x for x in SLIDES if x["id"] == sl["objectId"])
+        for el in sl.get("pageElements", []):
+            ph = el.get("shape", {}).get("placeholder")
+            if not ph:
+                continue
+            key = (ph["type"], ph.get("index", 0))
+            new = sp["ph"].get(key)
+            live = "".join(t.get("textRun", {}).get("content", "") for t in el["shape"].get("text", {}).get("textElements", [])).rstrip("\n")
+            if new is None or live == new:
+                continue
+            was = old.get(sp["id"], {}).get("ph", {}).get(key)
+            if was is not None and live != was:
+                skipped.append(f"{sp['id']} {key}: edited by hand")
+                continue
+            reqs += [{"deleteText": {"objectId": el["objectId"], "textRange": {"type": "ALL"}}},
+                     {"insertText": {"objectId": el["objectId"], "text": new}}]
+            size = ph_size(sp, *key)
+            if size:
+                reqs.append({"updateTextStyle": {"objectId": el["objectId"], "textRange": {"type": "ALL"},
+                                                 "style": {"fontSize": {"magnitude": size, "unit": "PT"}}, "fields": "fontSize"}})
+            changed.append(f"{sp['id']} {key}")
+    if reqs:
+        batch(pid, reqs)
+    sl = call("GET", f"https://slides.googleapis.com/v1/presentations/{pid}/pages/slide05")
+    olds = [e["objectId"] for e in sl.get("pageElements", []) if not e.get("shape", {}).get("placeholder")]
+    batch(pid, [{"deleteObject": {"objectId": o}} for o in olds] + arch("slide05"))
+    return {"dropped": drop, "order": want, "text_changed": changed, "skipped_hand_edits": skipped}
 
 
 if a.text_only:
@@ -245,6 +288,17 @@ if a.update_notes:
     batch(a.update_notes, reqs)
     write_text_files()
     print(json.dumps({"notes_updated": len(pres["slides"])}))
+    raise SystemExit(0)
+
+if a.sync_deck:
+
+    old_slides = []
+    if a.old_spec:
+        src = open(a.old_spec).read()
+        old_slides = eval(compile(src[src.index("SLIDES = ["):src.index("\n]\n", src.index("SLIDES = ["))+2].split("=", 1)[1].strip(), "old", "eval"), {"N": N})
+    out = sync_deck(a.sync_deck, old_slides)
+    write_text_files()
+    print(json.dumps(out))
     raise SystemExit(0)
 
 if a.redraw_flow:
