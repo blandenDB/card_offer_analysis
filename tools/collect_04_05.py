@@ -48,7 +48,7 @@ out.append("\nA second cohort explanation (rank 10, below the threshold; number 
 open("evidence/04_ai_output.md", "w").write("\n".join(out) + "\n")
 
 # ------------------------------------------------------------------ 05
-out = [f"# 05 AI evaluation\n\nCollected {now}. Rules: `EVAL_PROTOCOL.md` (written before any result; dated notes added before each run).\n"]
+out = [f"# 05 AI evaluation\n\nCollected {now}. Rules: `archive/EVAL_PROTOCOL.md` (written before any result; dated notes added before each run).\n"]
 _, r = q(f"""SELECT scope, measure, value, ci_low_or_pred, ci_high, note FROM {S}.ml_eval_results
              WHERE measure IN ('C1_top25_rate_model','C1_top25_rate_B1','C1_top25_difference',
                                'C2_strain_auc_gain','C3_spearman_rho','C4_cohorts_above_5pct')
@@ -68,7 +68,7 @@ out.append("**Verdicts (as written before the run):** C1 pooled **CLAIM** (model
            + ", ".join(f"{m.replace('fairness_selection_ratio_', '')} {float(v):.2f}" for m, v in fr) + ".")
 _, r = q(f"""SELECT reportable_rank, offer_variant, geo_type, income_band, credit_tier, round(100*expected_rate,1)
              FROM {S}.ml_cohort_scores WHERE reportable_rank <= 9 ORDER BY reportable_rank""")
-out.append("\n**Against the answer key (evidence/00_answer_key.md):** the 9 reportable cohorts expected above 5% for 2026Q4 are the "
+out.append("\n**Against the answer key (archive/00_answer_key.md):** the 9 reportable cohorts expected above 5% for 2026Q4 are the "
            "8 cells of the planted strain cohort (Suburban or Exurban, $50K-$200K, Prime or Super Prime, Gas and Groceries) and "
            "the planted Travel and Dining niche (Urban, Affluent, Super Prime):\n```\n"
            + table(["rank", "offer", "geo", "income", "credit", "expected_%"], r) + "\n```")

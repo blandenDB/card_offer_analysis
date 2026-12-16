@@ -34,7 +34,7 @@ Every stage reads the previous stage's output; removing one breaks the next.
 | App | See cohorts over 5%, approve targets, edit the write-up, chat | Lakebase + Genie API | Databricks App (Streamlit), app service principal | Deploy status, HTTP checks, write-back round trip (P11) |
 | Job | Runs the quarter end to end | all | Lakeflow Job, file arrival trigger | Task run statuses and summaries (P12) |
 
-P01 = data generation summary. Evidence files: `evidence/P01_*.txt` to `P12_*.txt`.
+P01 = data generation summary. Evidence files: `archive/P01_*.txt` to `P12_*.txt`.
 
 ## 3. Tables (grain)
 **Bronze** (as landed + `_source_file`, `_load_ts`): `bronze_ecif_party` (party record per file), `bronze_core_deposit_account` (account), `bronze_core_deposit_balance` (account × quarter-end), `bronze_digital_activity` (customer × quarter), `bronze_campaign_offer` (offer sent), `bronze_campaign_response` (response record), `bronze_vendor_report` (campaign × vendor cohort), `bronze_cpi_food` (month). Reference: `ref_offer_code_map`, `ref_branch_zip_region`.
@@ -66,7 +66,7 @@ P01 = data generation summary. Evidence files: `evidence/P01_*.txt` to `P12_*.tx
 | Job, evidence, README | 0.75 |
 
 ## Change notes
-- **12-09 data:** volume `raw` became `landing` (system/quarter folders, `ref/`, `cpi_food/`) and `holdback` (2026Q2, Q3, answer key); job `card_offer_release_holdback`; `evidence/00_answer_key.md`. Manifests renamed `MANIFEST_<system>_<period>.json` (Spark skips `_` files).
+- **12-09 data:** volume `raw` became `landing` (system/quarter folders, `ref/`, `cpi_food/`) and `holdback` (2026Q2, Q3, answer key); job `card_offer_release_holdback`; `archive/00_answer_key.md`. Manifests renamed `MANIFEST_<system>_<period>.json` (Spark skips `_` files).
 - **12-09 pipeline:** silver adds `silver_party`, `silver_party_xref` and the AUTO CDC targets `*_latest`; one quarantine table per DROP-rule source (5, not 2); `recon_file_control`. Evidence `01`.
 - **12-09 governance:** consumption tables `customer_profile`, `offer_detail` (row filter, masks); `entitlements`; jobs `card_offer_governance`, `card_offer_access_test` (as SP `sp_card_analyst`). Workspace-local groups get policies, not grants. Evidence `06`.
 - **12-10 Lakebase:** project `card-offer-lakebase`, database `card_offer`; synced `lb_*` tables from `srv_*`; native `app.target_profile`, `app.writeup_review`, `app.change_history`; job `card_offer_serve`. Evidence `07`.

@@ -1,6 +1,6 @@
 # Data Design
 
-**Written 2026-12-09.** How the synthetic data is generated and what is planted in it. All bank data is synthetic (fixed seed `20261209`, hash-based selection, byte-identical reruns). The only real data is the public BLS series CUUR0300SAF11 (food at home, South region); see `src/data/public/SOURCE.md`. Exact planted counts are in `evidence/00_answer_key.md`.
+**Written 2026-12-09.** How the synthetic data is generated and what is planted in it. All bank data is synthetic (fixed seed `20261209`, hash-based selection, byte-identical reruns). The only real data is the public BLS series CUUR0300SAF11 (food at home, South region); see `src/data/public/SOURCE.md`. Exact planted counts are in `archive/00_answer_key.md`.
 
 > Disclosure: the acceptance patterns below were planted on purpose so the build has something real to find. A result from this data shows the method recovers this kind of structure; it does not show that the pattern exists at a real bank.
 

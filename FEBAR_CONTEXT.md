@@ -43,7 +43,7 @@ I am building my own FE Bar submission: a working prototype that solves **Gold C
 ## 5. Repository layout
 
 ```
-README.md  FEBAR_CONTEXT.md  USE_CASE.md  BUILD_PLAN.md  EVAL_PROTOCOL.md
+README.md  FEBAR_CONTEXT.md  USE_CASE.md  (BUILD_PLAN.md, EVAL_PROTOCOL.md, DATA_DESIGN.md: archive/)
 DECISIONS.md  BUILD_LOG.md  databricks.yml
 resources/        bundle resource YAML (pipelines, jobs, apps)
 src/data/         synthetic data generation

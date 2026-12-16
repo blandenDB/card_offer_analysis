@@ -18,7 +18,7 @@ import urllib.request
 ap = argparse.ArgumentParser()
 ap.add_argument("--template", required=True)
 ap.add_argument("--title", default="Gold Card Offer Analysis - Arkterus Bank")
-ap.add_argument("--text-only", action="store_true", help="only rewrite deck/DECK_TEXT.md and the private speaker notes")
+ap.add_argument("--text-only", action="store_true", help="only rewrite archive/DECK_TEXT.md and the private speaker notes")
 ap.add_argument("--update-notes", default="", help="presentation ID: replace its speaker notes, then rewrite the text files")
 a = ap.parse_args()
 TOK = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
@@ -155,7 +155,7 @@ def write_text_files():
             t.append("- Flow: 6 sources, Lakeflow, Unity Catalog, Model + AI, Lakebase, App + Genie; a person approves the targets and the write-up")
         t.append("")
         n += [f"**{i}. {title}**", sp["notes"], ""]
-    open("deck/DECK_TEXT.md", "w").write("\n".join(t))
+    open("archive/DECK_TEXT.md", "w").write("\n".join(t))
     notes_dir = os.path.expanduser("~/febar_private")
     os.makedirs(notes_dir, exist_ok=True)
     open(os.path.join(notes_dir, "SPEAKER_NOTES.md"), "w").write("\n".join(n))

@@ -65,7 +65,7 @@ Full list: [DECISIONS.md](DECISIONS.md).
 
 ## Repository layout and how to run
 ```
-FEBAR_CONTEXT.md USE_CASE.md DATA_DESIGN.md BUILD_PLAN.md EVAL_PROTOCOL.md DECISIONS.md BUILD_LOG.md
+FEBAR_CONTEXT.md USE_CASE.md DECISIONS.md BUILD_LOG.md archive/{EVAL_PROTOCOL,DATA_DESIGN,BUILD_PLAN}.md
 databricks.yml resources/  src/{data,pipeline,governance,ai,serve,genie,app}/  tools/  evidence/
 ```
 With a CLI profile for your workspace (`--profile <name>` on every command):

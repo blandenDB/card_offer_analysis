@@ -1,6 +1,6 @@
 # 05 AI evaluation
 
-Collected 2026-12-10 14:08 UTC. Rules: `EVAL_PROTOCOL.md` (written before any result; dated notes added before each run).
+Collected 2026-12-10 14:08 UTC. Rules: `archive/EVAL_PROTOCOL.md` (written before any result; dated notes added before each run).
 
 ## 1. Propensity model vs baseline (test campaigns 2026Q1-Q3; model `c360_bank.card_offer_analysis.gold_offer_propensity` v2)
 Baseline B1 = the cohort's acceptance over the previous 4 campaigns; lo and hi = bootstrap 95% CI.
@@ -22,7 +22,7 @@ TRAVEL_DINING | C1_top25_rate_model   | 0.0424  |         |        |
 ```
 **Verdicts (as written before the run):** C1 pooled **CLAIM** (model top 25% beats the dashboard baseline; CI above 0 with offers or customers resampled); C1 Gas and Groceries CLAIM; C1 Travel and Dining NO CLAIM; C2 **NO CLAIM** (strain adds less than 0.01 AUC); C3 **NO CLAIM** (rho negative). C4 caveat: only 4 of the 8 story cells per offer reach the 200-offer floor, so C4 undercounts the planted cohort. Customer-clustered CI for C1 pooled: 0.0012 to 0.0065. Fair-lending selection ratios (no flag below 0.8): 18-29 0.84, 30-44 0.91, 45-59 1.00, 60-74 0.99, 75+ 1.00.
 
-**Against the answer key (evidence/00_answer_key.md):** the 9 reportable cohorts expected above 5% for 2026Q4 are the 8 cells of the planted strain cohort (Suburban or Exurban, $50K-$200K, Prime or Super Prime, Gas and Groceries) and the planted Travel and Dining niche (Urban, Affluent, Super Prime):
+**Against the answer key (archive/00_answer_key.md):** the 9 reportable cohorts expected above 5% for 2026Q4 are the 8 cells of the planted strain cohort (Suburban or Exurban, $50K-$200K, Prime or Super Prime, Gas and Groceries) and the planted Travel and Dining niche (Urban, Affluent, Super Prime):
 ```
 rank | offer         | geo      | income    | credit | expected_%
 -----+---------------+----------+-----------+--------+-----------

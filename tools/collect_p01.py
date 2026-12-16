@@ -1,5 +1,5 @@
 """Collect P01 evidence (file inventory, file samples, generator and verifier run
-summaries) and render evidence/00_answer_key.md from the generator's answer key.
+summaries) and render archive/00_answer_key.md from the generator's answer key.
 
 Usage: python3 tools/collect_p01.py --profile febar --run_id <card_offer_seed run id>
 Reads only; prints nothing secret. Workspace host names are not written to evidence.
@@ -68,7 +68,7 @@ for vol in ["landing", "holdback"]:
         for i in range(0, len(line), 4):
             inv.append("  " + " | ".join(line[i:i + 4]))
 inv.append(f"\nTOTAL: {sum(v[0] for v in totals.values())} files, {sum(v[1] for v in totals.values())/1e6:.1f} MB")
-open("evidence/P01_data_inventory.txt", "w").write("\n".join(inv) + "\n")
+open("archive/P01_data_inventory.txt", "w").write("\n".join(inv) + "\n")
 
 # ---------------- samples ----------------
 SAMPLES = [
@@ -98,7 +98,7 @@ for folder, name, n in SAMPLES:
         rows_ = [rows_[0]] + ["|".join("<masked>" if i in idx else v for i, v in enumerate(r.split("|"))) for r in rows_[1:]]
     head = "\n".join(rows_)
     smp.append(f"\n## {folder}/{name}\n```\n{head[:900]}\n```")
-open("evidence/P01_file_samples.txt", "w").write("\n".join(smp) + "\n")
+open("archive/P01_file_samples.txt", "w").write("\n".join(smp) + "\n")
 
 # ---------------- run summaries ----------------
 run = cli_json("jobs", "get-run", a.run_id)
@@ -119,7 +119,7 @@ for t in run["tasks"]:
         out.append(f"all_match: {summary.get('all_match')}; checks passed {summary.get('checks_passed')} of {summary.get('checks')}")
         for k, c in summary.get("details", {}).items():
             out.append(f"  {'OK ' if c['match'] else 'BAD'} {k}: expected {json.dumps(c['expected'])} | from files {json.dumps(c['actual'])}")
-open("evidence/P01_generator_run.txt", "w").write("\n".join(out) + "\n")
+open("archive/P01_generator_run.txt", "w").write("\n".join(out) + "\n")
 
 # ---------------- answer key ----------------
 ak = json.load(open("/tmp/card_offer_answer_key.json"))
@@ -161,6 +161,6 @@ F7 spikes (campaign, cell, offers, rate): {'; '.join(f"{x['campaign']} {x['geo_t
 
 Cohort definitions: F3 = {ak['cohort_definitions']['F3_cohort']}. F5 = {ak['cohort_definitions']['F5_niche']}. Geography comes from the ECIF ZIP via `ref/branch_zip_region.csv`; income band and credit tier from the offer file (at selection).
 """
-open("evidence/00_answer_key.md", "w").write(md)
+open("archive/00_answer_key.md", "w").write(md)
 print(json.dumps({"inventory_systems": len(totals), "files": sum(v[0] for v in totals.values()),
                   "evidence": ["00_answer_key.md", "P01_data_inventory.txt", "P01_file_samples.txt", "P01_generator_run.txt"]}))

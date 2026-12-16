@@ -18,7 +18,7 @@ Format: decision; *instead of* (alternatives considered); *why*.
 ## Build design (2026-12-09, all option A)
 - **D12 Ingestion:** quarterly files in a UC volume, read with Auto Loader. *Instead of:* Lakeflow Connect from a stand-in database. *Why:* matches the SFTP file story; file-level evidence.
 - **D13 Sources:** every source in USE_CASE.md. *Instead of:* dropping digital and the vendor report. *Why:* ECIF plus core deposit shows conforming; vendor vs bank is the buy vs build story.
-- **D14 Planted data issues:** duplicate parties, mismatched customer keys, a re-sent file, renamed offer codes, bad responses, city spelling variants (details in DATA_DESIGN.md). *Instead of:* the first three only. *Why:* every pipeline stage has real work.
+- **D14 Planted data issues:** duplicate parties, mismatched customer keys, a re-sent file, renamed offer codes, bad responses, city spelling variants (details in archive/DATA_DESIGN.md). *Instead of:* the first three only. *Why:* every pipeline stage has real work.
 - **D15 Acceptance pattern:** grocery inflation drives hidden cash-flow strain visible in deposits; the price link is reported only as "consistent with". *Instead of:* planting a rising trend and correlating it. *Why:* avoids a circular test.
 - **D16 Quality tiers:** fail on structural breaks, quarantine untrusted rows, warn on untidy ones, dedupe duplicates. *Instead of:* quarantine and warn only. *Why:* A broken file should stop the run, a bad row should be set aside with a reason, and an untidy value should be counted but kept, so nothing disappears silently.
 - **D17 Personas:** superseded by D26.
