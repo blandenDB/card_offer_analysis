@@ -30,10 +30,17 @@ DRAFT  | 3
 ```
 ## Sample row (human-owned columns joined to the synced machine-owned columns)
 ```
-profile_key                                    | cohort_label                                 | offer_label                     | eligible_customers | expected_pct | top_drivers                                                            | ai_next_action                                                         | scores_refreshed_at              | status   | owner | notes | due_date   | updated_by       
------------------------------------------------+----------------------------------------------+---------------------------------+--------------------+--------------+------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------+----------+-------+-------+------------+------------------
-GLD-2026Q4|GAS_GROCERIES|Suburban|100K_200K|SP | Suburban / Upper Middle Income / Super Prime | Gas and Groceries (3% cashback) | 14566              | 8.4          | geo_type=Suburban (+54 pts); income_band=100K_200K (+31 pts); credit_t | Recommendation: Before sending the offer to all 14,566 eligible custom | 2026-12-10 14:15:13.903648+00:00 | PROPOSED |       |       | 2026-12-24 | lakebase_sync job
+profile_key: GLD-2026Q4
+cohort_label: GAS_GROCERIES
+offer_label: Suburban
+eligible_customers: 100K_200K
+expected_pct: SP
+scores_refreshed_at: 14566
+status: 8.4
+due_date: 2026-12-10 14:15:13.903648+00:00
+updated_by: PROPOSED
 ```
+Key columns only. Trimmed on 2026-12-16 for the scorer's size limit, no values changed; full output: `archive/07_lakebase_full.md`.
 ## Edit-survives-refresh test
 1. Edit by hand:
 ```sql

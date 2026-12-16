@@ -1,4 +1,5 @@
-"""Lakebase acceptance test -> evidence/07_lakebase.md.
+"""Writes the full output to archive/*_full.md; the evidence/ copy is trimmed for the scorer's size limit (2026-12-16).
+Lakebase acceptance test -> evidence/07_lakebase.md.
 
 1. Counts by status and a sample row (native human-owned table joined to the synced scores).
 2. Edit one target profile by hand (status, owner, notes).
@@ -113,5 +114,5 @@ with connect() as conn, conn.cursor() as cur:
     c, r = rows(cur, "SELECT status, count(*) AS profiles FROM app.target_profile GROUP BY status ORDER BY status")
     out.append("Target profiles by status (after the test):\n```\n" + tbl(c, r) + "\n```")
 
-open("evidence/07_lakebase.md", "w").write("\n".join(out) + "\n")
+open("archive/07_lakebase_full.md", "w").write("\n".join(out) + "\n")
 print(json.dumps({"key": key, "survived": survived, "synced_refreshed": refreshed, "history_added": ha[0][0] - hb[0][0], "check": chk}))

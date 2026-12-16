@@ -1,4 +1,5 @@
-"""Collect evidence/01_pipeline_run.md: pipeline updates (ID, state, duration), rows per
+"""Writes the full output to archive/*_full.md; the evidence/ copy is trimmed for the scorer's size limit (2026-12-16).
+Collect evidence/01_pipeline_run.md: pipeline updates (ID, state, duration), rows per
 table, expectation pass/fail counts from the pipeline event log, quarantine reasons,
 reconciliation status, and a rerun test (count every table, run the pipeline again with
 no new files, count again, compare).
@@ -128,5 +129,5 @@ if a.rerun:
     if changed:
         out.append("```\n" + table(["table", "before", "after", "result"], changed) + "\n```")
 
-open("evidence/01_pipeline_run.md", "w").write("\n".join(out) + "\n")
+open("archive/01_pipeline_run_full.md", "w").write("\n".join(out) + "\n")
 print(json.dumps({"pipeline_updates": len(rows), "latest_update": latest, "rerun": a.rerun}))

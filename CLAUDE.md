@@ -1,1 +1,1 @@
-Read FEBAR_CONTEXT.md before every task and follow it.
+Read archive/FEBAR_CONTEXT.md before every task and follow it.

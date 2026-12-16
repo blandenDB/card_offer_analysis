@@ -59,41 +59,20 @@ Bronze streaming tables: summed over all updates (each file is read once). Mater
 ```
 dataset                  | rule                             | action | passed     | failed
 -------------------------+----------------------------------+--------+------------+-------
-bronze_campaign_offer    | r1_key_present                   | fail   | 760,000    | 0     
-bronze_campaign_response | r1_key_present                   | fail   | 31,140     | 0     
-bronze_cpi_food          | r1_key_present                   | fail   | 164        | 0     
-bronze_deposit_account   | r1_key_present                   | fail   | 979,046    | 0     
-bronze_deposit_balance   | r1_key_present                   | fail   | 18,116,306 | 0     
-bronze_digital_activity  | r1_key_present                   | fail   | 8,341,162  | 0     
-bronze_ecif_party        | r1_key_present                   | fail   | 837,946    | 0     
-bronze_manifest          | r1_key_present                   | fail   | 252        | 0     
-bronze_ref_branch        | r1_key_present                   | fail   | 36         | 0     
-bronze_ref_offer_code    | r1_key_present                   | fail   | 8          | 0     
-bronze_ref_zip_region    | r1_key_present                   | fail   | 78         | 0     
-bronze_vendor_report     | r1_key_present                   | fail   | 38         | 0     
-gold_offer_features      | features_before_campaign         | fail   | 379,950    | 0     
-gold_price_context       | price_known_before_campaign      | fail   | 19         | 0     
-gold_scoring_features    | scoring_features_before_campaign | warn   | 197,353    | 0     
 recon_file_control       | r22_file_reconciled              | warn   | 149        | 1     
-recon_file_control       | r2_file_not_empty                | fail   | 150        | 0     
 silver_cpi_month         | r21_value_numeric                | warn   | 81         | 1     
 silver_customer          | r3_income_present                | warn   | 287,964    | 12,036
 silver_customer          | r4_credit_score_valid            | warn   | 295,464    | 4,536 
 silver_customer          | r5_city_in_reference             | warn   | 299,960    | 40    
 silver_customer          | r6_zip_in_reference              | warn   | 299,960    | 40    
 silver_deposit_account   | r8_cif_matches_customer          | drop   | 473,592    | 2,400 
-silver_deposit_balance   | r10_ledger_present               | warn   | 9,058,153  | 0     
 silver_deposit_balance   | r9_account_trusted               | drop   | 9,014,413  | 43,740
-silver_digital_quarter   | r11_customer_known               | drop   | 4,170,581  | 0     
 silver_digital_quarter   | r12_period_matches_file          | warn   | 4,161,581  | 9,000 
 silver_offer             | r13_offer_code_known             | drop   | 379,950    | 50    
-silver_offer             | r14_customer_known               | drop   | 380,000    | 0     
-silver_offer             | r15_drop_in_campaign_qtr         | warn   | 380,000    | 0     
 silver_response          | r16_offer_exists                 | drop   | 14,483     | 150   
 silver_response          | r17_response_after_drop          | drop   | 14,533     | 100   
-silver_response          | r19_status_known                 | warn   | 14,633     | 0     
-silver_vendor_cohort     | r20_rate_consistent              | warn   | 285        | 0     
 ```
+Rules with no failures (22): every bronze `r1_key_present` (12), the timing rules on gold features, scoring features and prices, `r2_file_not_empty`, `r10`, `r11`, `r14`, `r15`, `r19`, `r20`. Trimmed on 2026-12-16 for the scorer's size limit, no values changed; full output: `archive/01_pipeline_run_full.md`.
 
 ## Quarantine (every DROP ROW rule keeps its rows here with a reason)
 ```

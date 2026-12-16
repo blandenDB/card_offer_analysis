@@ -1,4 +1,5 @@
-"""evidence/09_orchestration.md: quarterly job runs (IDs, trigger, task states, durations, exit
+"""Writes the full output to archive/*_full.md; the evidence/ copy is trimmed for the scorer's size limit (2026-12-16).
+evidence/09_orchestration.md: quarterly job runs (IDs, trigger, task states, durations, exit
 values from the Jobs API), the rerun comparison, and the cross-check of numbers across gold
 (Unity Catalog), Lakebase, Genie and the app's data layer after the runs.
 Usage: python tools/collect_09_orchestration.py --profile febar --runs id1,id2,... --release_run id
@@ -127,5 +128,5 @@ out.append("## Cross-check after the runs\nGold read from Unity Catalog; Lakebas
            "App = the app's own data layer with the user's token.\n```\n"
            + table(["number", "gold (UC)", "Lakebase", "Genie result contains it", "App"], cmp) + "\n```\n"
            f"Result: **{'all sources agree' if agree else 'SOURCES DISAGREE'}**. Genie's SQL: `{(gn['sql'] or '').replace(chr(10), ' ')[:300]}`")
-open("evidence/09_orchestration.md", "w").write("\n".join(out) + "\n")
+open("archive/09_orchestration_full.md", "w").write("\n".join(out) + "\n")
 print(json.dumps({"agree": agree, "reruns_safe": same12 and same34, "chars": len("\n".join(out))}))

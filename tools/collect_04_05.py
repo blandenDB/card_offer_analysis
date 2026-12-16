@@ -1,4 +1,5 @@
-"""Write evidence/04_ai_output.md (verbatim GenAI outputs with the facts given) and
+"""Writes the full output to archive/*_full.md; the evidence/ copy is trimmed for the scorer's size limit (2026-12-16).
+Write evidence/04_ai_output.md (verbatim GenAI outputs with the facts given) and
 evidence/05_ai_evaluation.md (model metrics vs baseline, judge scores per iteration, the
 protocol verdicts, the iteration history and the items flagged for review).
 Usage: python3 tools/collect_04_05.py --profile febar
@@ -128,5 +129,5 @@ if len(text) > 8900:  # scorer reads 9,000 characters per file
         keep.append(ln)
     out[-1] = f"\n## 4. Items flagged for review (iteration 2; {len(flag)} items with at least one failed check)\n" + "\n".join(keep)
     text = "\n".join(out) + "\n"
-open("evidence/05_ai_evaluation.md", "w").write(text)
+open("archive/05_ai_evaluation_full.md", "w").write(text)
 print(json.dumps({"04_chars": len(open("evidence/04_ai_output.md").read()), "05_chars": len(text), "flagged": len(flag)}))

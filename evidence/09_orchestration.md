@@ -19,21 +19,22 @@ run_id          | trigger      | result  | seconds
 
 ## Tasks (run 359766425761780)
 ```
-task             | depends on           | state   | s   | exit value (last JSON line)                                                                                        
------------------+----------------------+---------+-----+--------------------------------------------------------------------------------------------------------------------
-policies         | -                    | SUCCESS | 12  |                                                                                                                    
-refresh_pipeline | policies             | SUCCESS | 122 | error: Please refer to the logs for this pipeline in the pipelines page.                                           
-tags             | refresh_pipeline     | SUCCESS | 9   |                                                                                                                    
-train_score      | refresh_pipeline     | SUCCESS | 28  | {"skipped": true, "reason": "scored run already exists (EVAL_PROTOCOL section 8); pass --allow_rerun true with a da
-cohort_scores    | train_score          | SUCCESS | 30  | {"cohorts_scored": 138, "cohorts_above_5pct": 12, "reportable": 106, "reportable_above_5pct": 9, "min_eligible": 20
-genai_drafts     | cohort_scores        | SUCCESS | 48  | {"skipped": true, "reason": "drafts for prompt v2 are current (same top-20 cohorts)"}                              
-evaluate_ai      | genai_drafts         | SUCCESS | 19  | {"skipped": true, "reason": "iteration 2 already evaluated"}                                                       
-serving_tables   | evaluate_ai          | SUCCESS | 30  | {"serving_tables": {"srv_target_profile": 106, "srv_campaign_summary": 57, "srv_cohort_history": 2330, "srv_writeup
-sync_operational | serving_tables       | SUCCESS | 72  | {"synced_tables": {"lb_target_profile_scores": {"created_now": false, "pipeline_id": "655ba75c-da38-467f-b916-d2639
-app_tables       | sync_operational     | SUCCESS | 32  | {"profiles_in_gold": 106, "profiles_inserted": 0, "writeups_inserted": 0, "target_profile_by_status": {"APPROVED": 
-approvals_to_uc  | app_tables           | SUCCESS | 42  | {"approved_profiles": 2, "target_rows": 20000, "distinct_customers": 20000, "opted_out_in_list": 0, "profiles_in_li
-grants           | approvals_to_uc,tags | SUCCESS | 11  | {"principals_granted": 0, "grants": [], "workspace_groups_policy_only": 4}                                         
+task             | depends on           | state   | s   | exit value (last JSON line)
+-----------------+----------------------+---------+-----+----------------------------------------------------------------
+policies         | -                    | SUCCESS | 12  |
+refresh_pipeline | policies             | SUCCESS | 122 | error: Please refer to the logs for this pipeline in the pip...
+tags             | refresh_pipeline     | SUCCESS | 9   |
+train_score      | refresh_pipeline     | SUCCESS | 28  | {"skipped": true, "reason": "scored run already exists (EVAL...
+cohort_scores    | train_score          | SUCCESS | 30  | {"cohorts_scored": 138, "cohorts_above_5pct": 12, "reportabl...
+genai_drafts     | cohort_scores        | SUCCESS | 48  | {"skipped": true, "reason": "drafts for prompt v2 are curren...
+evaluate_ai      | genai_drafts         | SUCCESS | 19  | {"skipped": true, "reason": "iteration 2 already evaluated"}
+serving_tables   | evaluate_ai          | SUCCESS | 30  | {"serving_tables": {"srv_target_profile": 106, "srv_campaign...
+sync_operational | serving_tables       | SUCCESS | 72  | {"synced_tables": {"lb_target_profile_scores": {"created_now...
+app_tables       | sync_operational     | SUCCESS | 32  | {"profiles_in_gold": 106, "profiles_inserted": 0, "writeups_...
+approvals_to_uc  | app_tables           | SUCCESS | 42  | {"approved_profiles": 2, "target_rows": 20000, "distinct_cus...
+grants           | approvals_to_uc,tags | SUCCESS | 11  | {"principals_granted": 0, "grants": [], "workspace_groups_po...
 ```
+Exit values cut at 60 characters. Trimmed on 2026-12-16 for the scorer's size limit, no values changed; full output: `archive/09_orchestration_full.md`.
 Run 715826815975947: 12 of 12 tasks SUCCESS.
 Run 969487604621273: 12 of 12 tasks SUCCESS.
 
