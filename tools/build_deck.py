@@ -127,7 +127,7 @@ SLIDES = [
                ("2  Cohort explorer", "Watch: suburban cells turn teal; a regional analyst sees one region"),
                ("3  Target profiles", "Watch: model drivers, the AI draft labelled, and Approve writing to the history"),
                ("4  Ask Genie", "Watch: a plain-English answer with its SQL; it declines personal data")],
-     "notes": N + "Four quick stops in the app. Watch for three things: the 5% threshold line, how a regional analyst sees only their region, and how the AI draft is clearly labelled for a person to review. | Point: the four cards. | Next: open the app. | If asked: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Monday, January 4)."},
+     "notes": N + "Let me show you how this works in the app, in four stops. First, campaign results: where the bank stands today. Second, the cohort explorer: which customer groups clear 5%, and how each person sees only their region. Third, target profiles: how the bank picks and approves its next targets. And fourth, Genie: plain-English questions, answered in seconds. | Point: each card as you name it. | Next: open the app. | If asked: the demo uses the live app on synthetic data; after stop 4, close with the ask from the pilot slide (Monday, January 4)."},
 ]
 
 
