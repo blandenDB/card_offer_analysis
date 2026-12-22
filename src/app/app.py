@@ -14,6 +14,7 @@ import streamlit as st
 import data as d
 
 NAVY, TEAL, AMBER, GREY = "#1B2A4A", "#0F8B8D", "#E0A100", "#B0B7C3"
+ICE, ROSE, CRIMSON = "#BFE3F5", "#F2A7B0", "#B3122E"  # heat map: below 3%, 3% to 5%, 5% or more
 OFFERS = {"Gas and Groceries (3% cashback)": "GAS_GROCERIES", "Travel and Dining (5x points)": "TRAVEL_DINING"}
 
 st.set_page_config(page_title="Gold Card Offers", layout="wide")
@@ -114,10 +115,10 @@ with main:
         hm["band"] = pd.cut(hm.rate, [-1, 0.03, 0.05, 2], right=False, labels=["below 3%", "3% to 5%", "5% or more"])
         heat = alt.Chart(hm).mark_rect().encode(
             x=alt.X("campaign_qtr:N", title="Campaign"), y=alt.Y("cohort_label:N", title=None, sort=list(keep)),
-            color=alt.Color("band:N", scale=alt.Scale(domain=["below 3%", "3% to 5%", "5% or more"], range=[GREY, AMBER, TEAL]), title="Acceptance"),
+            color=alt.Color("band:N", scale=alt.Scale(domain=["below 3%", "3% to 5%", "5% or more"], range=[ICE, ROSE, CRIMSON]), title="Acceptance"),
             tooltip=["cohort_label", "campaign_qtr", alt.Tooltip("rate:Q", format=".1%"), "offers", "accepts"])
         st.altair_chart(heat.properties(height=28 * max(len(keep), 4)), use_container_width=True)
-        st.caption("Top 15 cohorts by best rate, cohorts with 100+ offers in a campaign. Teal = cleared the 5% threshold.")
+        st.caption("Top 15 cohorts by best rate, cohorts with 100+ offers in a campaign. Crimson = cleared the 5% threshold; ice blue = below the 3% breakeven.")
         tbl = df.sort_values(["campaign_qtr", "rate"], ascending=[False, False]).assign(rate=lambda x: (100 * x.rate).round(1))
         st.dataframe(tbl[["campaign_qtr", "cohort_label", "offers", "accepts", "rate"]].rename(columns={
             "campaign_qtr": "Campaign", "cohort_label": "Cohort", "offers": "Offers", "accepts": "Accepts", "rate": "Rate %"}),
