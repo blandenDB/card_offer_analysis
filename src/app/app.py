@@ -72,10 +72,10 @@ if st.button("Refresh my access", help="Re-reads your persona and data (use afte
     st.cache_data.clear()
     st.rerun()
 
-main, side = st.columns([3.2, 1.3], gap="large")
+main = st.container()
 
 with main:
-    t1, t2, t3, t4 = st.tabs(["Campaign results", "Cohort explorer", "Target profiles", "Quarterly write-up"])
+    t1, t2, t3, t4, t5 = st.tabs(["Campaign results", "Cohort explorer", "Target profiles", "Quarterly write-up", "Ask Genie"])
 
     # ---------------------------------------------------------- 1. Campaign results (CDO)
     with t1:
@@ -234,26 +234,25 @@ with main:
                         st.error(str(e))
         source("Lakebase: card_offer_analysis.lb_writeup_draft (synced from genai_writeup) joined to app.writeup_review.")
 
-# -------------------------------------------------------------- Ask Genie (every screen)
-with side:
-    st.markdown("### Ask Genie")
-    st.caption("Answers use your own access: the row filter and masks apply.")
-    samples = ["What was the overall acceptance rate in the latest campaign?",
-               "Which cohorts with at least 100 offers cleared the 5% threshold in GLD-2026Q2?",
-               "Which cohorts are expected to clear 5% in the next campaign?"]
-    for i, s in enumerate(samples):
-        if st.button(s, key=f"sample_{i}", use_container_width=True):
-            st.session_state["genie_q"] = s
-    q = st.text_input("Your question", key="genie_q")
-    if st.button("Ask", type="primary", use_container_width=True) and q:
-        with st.spinner("Genie is working..."):
-            st.session_state["genie_a"] = d.genie_ask(TOKEN, q)
-    ans = st.session_state.get("genie_a")
-    if ans:
-        st.markdown(ans.get("text") or f"Status: {ans.get('status')}")
-        if ans.get("table") is not None and not ans["table"].empty:
-            st.dataframe(ans["table"], hide_index=True, use_container_width=True)
-        if ans.get("sql"):
-            with st.expander("SQL Genie ran"):
-                st.code(ans["sql"], language="sql")
-    source("Genie space 'Gold Card Offers' over 5 governed gold tables.")
+    # ---------------------------------------------------------- 5. Ask Genie
+    with t5:
+        st.caption("Answers use your own access: the row filter and masks apply.")
+        samples = ["What was the overall acceptance rate in the latest campaign?",
+                   "Which cohorts with at least 100 offers cleared the 5% threshold in GLD-2026Q2?",
+                   "Which cohorts are expected to clear 5% in the next campaign?"]
+        for col, (i, s) in zip(st.columns(len(samples)), enumerate(samples)):
+            if col.button(s, key=f"sample_{i}", use_container_width=True):
+                st.session_state["genie_q"] = s
+        q = st.text_input("Your question", key="genie_q")
+        if st.button("Ask", type="primary", use_container_width=True) and q:
+            with st.spinner("Genie is working..."):
+                st.session_state["genie_a"] = d.genie_ask(TOKEN, q)
+        ans = st.session_state.get("genie_a")
+        if ans:
+            st.markdown(ans.get("text") or f"Status: {ans.get('status')}")
+            if ans.get("table") is not None and not ans["table"].empty:
+                st.dataframe(ans["table"], hide_index=True, use_container_width=True)
+            if ans.get("sql"):
+                with st.expander("SQL Genie ran"):
+                    st.code(ans["sql"], language="sql")
+        source("Genie space 'Gold Card Offers' over 5 governed gold tables.")
